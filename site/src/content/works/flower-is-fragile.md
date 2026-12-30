@@ -19,22 +19,6 @@ gallery:
   - src: ../../assets/works/flower-is-fragile/stone.jpg
     alt: 石材質感的破裂鬱金香標誌浮雕
     note: 3D 模擬圖
-  - src: ../../assets/works/flower-is-fragile/pattern.jpg
-    alt: 紅白棋盤格排列的 FRAGILE 鬱金香圖樣
-  - src: ../../assets/works/flower-is-fragile/sheet.jpg
-    alt: 整張排滿紅色 FRAGILE 鬱金香標誌的貼紙版
-  - src: ../../assets/works/flower-is-fragile/toy-front.jpg
-    alt: 黑色羊角公仔貼滿 FRAGILE 鬱金香貼紙，正面
-    note: 3D 模擬圖
-  - src: ../../assets/works/flower-is-fragile/toy-back.jpg
-    alt: 黑色羊角公仔背面，貼有 FRAGILE 貼紙與 FLOW-ER SERIES 字樣
-    note: 3D 模擬圖
-  - src: ../../assets/works/flower-is-fragile/toy-wrap.jpg
-    alt: 白色羊角公仔表面印上紅色 FRAGILE 鬱金香圖樣
-    note: 3D 模擬圖
-  - src: ../../assets/works/flower-is-fragile/toy-red.jpg
-    alt: 羊角公仔全身印滿紅色 FRAGILE 鬱金香圖樣
-    note: 3D 模擬圖
 links:
   - label: 延伸飾品 Bonny&Read × WWC Studio
     url: /wuweichieh/works/bonny-read/
