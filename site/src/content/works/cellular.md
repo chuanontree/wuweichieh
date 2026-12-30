@@ -9,6 +9,7 @@ featured: 2
 cover: ../../assets/works/cellular/angle.jpg
 coverAlt: 《蜂窩性組織言》六角形裝置斜角 3D 模擬圖
 coverNote: 3D 模擬圖
+ar: cellular.glb
 xray:
   model: cellular.bin
   yaw: -0.55

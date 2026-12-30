@@ -1,7 +1,7 @@
 // B. X-ray 透視：按下後 700ms 內由按鈕位置擴散成黑底白線的 3D 結構；再按復原。
 // Three.js 與模型都在第一次按下後才載入。
 export function initXray() {
-  const btn = document.querySelector<HTMLButtonElement>('.xray-btn');
+  const btn = document.querySelector<HTMLButtonElement>('.xray-btn:not(.ar-btn)');
   const root = document.querySelector<HTMLElement>('[data-xray-root]');
   const layer = root?.querySelector<HTMLElement>('.xray-layer');
   const canvas = layer?.querySelector<HTMLCanvasElement>('canvas');

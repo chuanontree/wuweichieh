@@ -14,6 +14,7 @@ awards:
   - 第二屆明維藝新獎 銅獎
 exhibitions:
   - 第二屆明維藝新獎｜北科大藝文中心｜2026
+ar: emotion-circuit.glb
 xray:
   model: emotion-circuit.bin
   yaw: -0.35

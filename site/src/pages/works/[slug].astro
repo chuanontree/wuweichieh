@@ -4,6 +4,7 @@ import YouTube from '../../components/YouTube.astro';
 import { Picture } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import { CATEGORIES, url } from '../../data/site';
+import QRCode from 'qrcode';
 
 export async function getStaticPaths() {
   const works = (await getCollection('works')).sort((a, b) => (a.data.featured ?? 99) - (b.data.featured ?? 99) || b.data.sort - a.data.sort);
@@ -23,6 +24,8 @@ const facts = [
   ['狀態 Status', d.status],
   ['合作 Credits', d.credits],
 ].filter(([, v]) => v);
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const qr = d.ar ? await QRCode.toString(pageUrl + '#ar', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#EDEDED', light: '#0A0A0A' } }) : '';
 const plain = (work.body || '').replace(/\s+/g, ' ').trim();
 const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) : `${d.title}｜${d.type}${d.year ? '｜' + d.year : ''}`;
 ---
@@ -49,14 +52,21 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
           </div>
         )}
         </div>
-        {(d.coverNote || d.xray) && (
+        {(d.coverNote || d.xray || d.ar) && (
           <figcaption class="cap">
             {d.coverNote && <span class="label">{d.coverNote}</span>}
+            <span class="btns">
+            {d.ar && (
+              <button type="button" class="xray-btn ar-btn" aria-haspopup="dialog" data-src={url(`models/${d.ar}`)} data-title={d.title}>
+                <span class="sq" aria-hidden="true"></span>AR 實境觀看
+              </button>
+            )}
             {d.xray && (
               <button type="button" class="xray-btn" aria-pressed="false" data-model={url(`models/${d.xray.model}`)} data-yaw={d.xray.yaw} data-pitch={d.xray.pitch}>
                 <span class="dot" aria-hidden="true"></span>透視 X-RAY
               </button>
             )}
+            </span>
           </figcaption>
         )}
       </figure>
@@ -70,6 +80,23 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
         )}
       </aside>
     </section>
+
+    {d.ar && (
+      <dialog class="ar-dlg" aria-label={`${d.title} AR 實境觀看`}>
+        <div class="ar-stage" data-ar-stage></div>
+        <div class="ar-bar">
+          <p class="label ar-t">{d.title}{d.size && '｜1:1 實際尺寸'}</p>
+          <button type="button" class="ar-close label">關閉 Close</button>
+        </div>
+        <div class="ar-qr" hidden>
+          <div class="qr" set:html={qr} />
+          <p>用手機相機掃描，即可把作品放進你的空間。</p>
+          <p class="label">需支援 AR 的 iPhone / Android</p>
+        </div>
+        <p class="ar-no" hidden>這個瀏覽器不支援 AR。請用 iPhone 的 Safari 或 Android 的 Chrome 開啟此頁。</p>
+        <p class="ar-hint label" hidden>拖曳旋轉 · 雙指縮放</p>
+      </dialog>
+    )}
 
     {hasBody && (
       <section class="wrap grid text">
@@ -184,6 +211,23 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
 
   /* X-RAY */
   .xray-btn { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: 1px solid var(--fg); padding: 9px 16px; cursor: pointer; font-size: 13px; letter-spacing: 0.06em; margin-left: auto; }
+  .btns { display: inline-flex; gap: 10px; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .btns .xray-btn { margin-left: 0; }
+  .sq { width: 7px; height: 7px; border: 1px solid currentColor; }
+  .ar-dlg { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #0a0a0a; color: #ededed; overflow: hidden; }
+  .ar-dlg::backdrop { background: #0a0a0a; }
+  .ar-stage, .ar-stage :global(model-viewer) { position: absolute; inset: 0; width: 100%; height: 100%; background: #0a0a0a; --poster-color: #0a0a0a; }
+  .ar-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; z-index: 2; }
+  .ar-t { margin: 0; color: #8c8c8c; }
+  .ar-close { background: none; border: 0; color: inherit; cursor: pointer; padding: 8px 0; }
+  .ar-dlg :global(.ar-go) { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); background: #ededed; color: #0a0a0a; border: 0; padding: 14px 22px; font: inherit; font-size: 14px; font-weight: 900; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
+  .ar-qr { position: absolute; right: 20px; bottom: 20px; width: 220px; z-index: 2; background: #0a0a0a; border: 1px solid #3a3a3a; padding: 16px; font-size: 13px; line-height: 1.6; }
+  .ar-qr p { margin: 10px 0 0; }
+  .ar-qr .label { color: #8c8c8c; }
+  .qr :global(svg) { display: block; width: 100%; height: auto; }
+  .ar-hint { position: absolute; left: 20px; bottom: 20px; margin: 0; color: #8c8c8c; z-index: 2; }
+  .ar-no { position: absolute; left: 20px; right: 20px; bottom: 52px; margin: 0; font-size: 13px; line-height: 1.6; z-index: 2; }
+  .ar-qr[hidden], .ar-hint[hidden], .ar-no[hidden] { display: none; }
   .xray-btn:hover, .xray-btn[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
   .dot { width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; }
   .xray-btn[aria-pressed='true'] .dot { background: currentColor; }
@@ -211,5 +255,7 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
 
 <script>
   import { initXray } from '../../scripts/xray-button';
+  import { initAr } from '../../scripts/ar-button';
   initXray();
+  initAr();
 </script>
