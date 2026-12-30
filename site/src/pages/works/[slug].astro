@@ -110,7 +110,7 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
         </>)}
         {d.links.length > 0 && (<>
           <h2 class="label side">連結 Links</h2>
-          <ul class="rows">{d.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a></li>)}</ul>
+          <ul class="rows">{d.links.map((l) => l.url.startsWith('/') ? <li><a href={l.url}>{l.label} →</a></li> : <li><a href={l.url} target="_blank" rel="noopener">{l.label} ↗</a></li>)}</ul>
         </>)}
       </section>
     )}

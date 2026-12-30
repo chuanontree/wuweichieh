@@ -23,7 +23,7 @@ const works = defineCollection({
       coverNote: z.string().optional(),
       awards: z.array(z.string()).default([]),
       exhibitions: z.array(z.string()).default([]),
-      links: z.array(z.object({ label: z.string(), url: z.string().url() })).default([]),
+      links: z.array(z.object({ label: z.string(), url: z.string().regex(/^(https:\/\/|\/wuweichieh\/)/) })).default([]),
       gallery: z.array(z.object({ src: image(), alt: z.string(), note: z.string().optional() })).default([]),
       mechanism: z
         .object({ text: z.string(), image: image().optional(), alt: z.string().optional(), note: z.string().optional() })
