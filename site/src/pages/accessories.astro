@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import { Picture, getImage } from 'astro:assets';
+import { ACCESSORIES } from '../data/accessories';
+const groups = await Promise.all(
+  ACCESSORIES.map(async (g) => ({
+    ...g,
+    items: await Promise.all(g.items.map(async (it) => ({ ...it, large: (await getImage({ src: it.image, width: 1600, format: 'webp', quality: 82 })).src }))),
+  })),
+);
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+---
+<Base title="Accessories 飾品" description="舛木 chuanontree 的飾品設計，依造型分為戒指、頸飾、腕飾與其他。" current="accessories" ogImage={ACCESSORIES[0].items[0].image}>
+  <section class="wrap top">
+    <h1 class="h-display ttl">Accessories</h1>
+    <p class="label">WWC Studio · 飾品設計 · {total} 件精選</p>
+  </section>
+  {groups.map((g, gi) => (
+    <section class="wrap grp" aria-labelledby={`g-${g.key}`}>
+      <h2 id={`g-${g.key}`} class="gh"><span>{g.zh}</span> <span class="label">{g.en} · {g.items.length}</span></h2>
+      <ul class="wall" role="list">
+        {g.items.map((it, ii) => (
+          <li>
+            <button type="button" class="tile" data-full={it.large} data-cap={it.id} aria-label={`放大檢視 ${it.id}`}>
+              <Picture src={it.image} alt={`${it.id}`} widths={[360, 600]} sizes="(max-width: 720px) 50vw, 25vw" formats={['avif', 'webp']} loading={gi === 0 && ii < 4 ? "eager" : "lazy"} fetchpriority={gi === 0 && ii === 0 ? "high" : "auto"} decoding="async" />
+            </button>
+            <p class="label cap">{it.id}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <dialog id="lb" class="lb" aria-label="放大檢視">
+    <form method="dialog"><button class="close" aria-label="關閉">Close ✕</button></form>
+    <button type="button" class="nav prev" aria-label="上一張">←</button>
+    <figure><img id="lb-img" alt="" /><figcaption id="lb-cap" class="label"></figcaption></figure>
+    <button type="button" class="nav nx" aria-label="下一張">→</button>
+  </dialog>
+</Base>
+
+<style>
+  .top { padding-top: clamp(28px, 5vw, 72px); padding-bottom: 20px; border-bottom: 1px solid var(--ink); }
+  .ttl { font-size: clamp(52px, 11.5vw, 200px); }
+  .top .label { margin: 16px 0 0; }
+  .grp { padding-block: clamp(28px, 4vw, 56px); }
+  .gh { margin: 0 0 18px; font-weight: 900; letter-spacing: -0.02em; font-size: clamp(22px, 2.4vw, 34px); display: flex; align-items: baseline; gap: 14px; }
+  .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .tile { display: block; width: 100%; padding: 0; border: 0; background: #0a0a0a; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  .tile:hover :global(img) { transform: scale(1.03); }
+  .cap { margin: 8px 0 0; }
+  .lb { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100vh; background: rgba(10, 10, 10, 0.97); color: #ededed; }
+  .lb[open] { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; }
+  .lb::backdrop { background: transparent; }
+  .lb figure { margin: 0; display: grid; place-items: center; height: 100vh; padding: 56px 0 40px; grid-column: 2; }
+  .lb img { max-height: calc(100vh - 120px); max-width: 100%; width: auto; object-fit: contain; }
+  .lb figcaption { margin-top: 10px; color: #8c8c8c; }
+  .close { position: absolute; right: 20px; top: 16px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 13px; letter-spacing: 0.06em; }
+  .nav { background: none; border: 0; color: inherit; font-size: 28px; cursor: pointer; height: 100%; }
+  .prev { grid-column: 1; grid-row: 1; } .nx { grid-column: 3; grid-row: 1; }
+  @media (max-width: 720px) {
+    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lb[open] { grid-template-columns: 40px 1fr 40px; }
+  }
+</style>
+
+<script>
+  const lb = document.getElementById('lb') as HTMLDialogElement;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const cap = document.getElementById('lb-cap')!;
+  const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.tile'));
+  let cur = 0, opener: HTMLElement | null = null;
+  const show = (i: number) => {
+    cur = (i + tiles.length) % tiles.length;
+    const t = tiles[cur];
+    img.src = t.dataset.full!; img.alt = t.dataset.cap!; cap.textContent = t.dataset.cap!;
+  };
+  tiles.forEach((t, i) => t.addEventListener('click', () => { opener = t; show(i); lb.showModal(); }));
+  lb.querySelector('.prev')!.addEventListener('click', () => show(cur - 1));
+  lb.querySelector('.nx')!.addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  lb.addEventListener('close', () => opener?.focus());
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+</script>

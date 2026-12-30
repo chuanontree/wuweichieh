@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import { Picture } from 'astro:assets';
+import { SITE } from '../data/site';
+import { ABOUT, CV, EDUCATION, PRESS } from '../data/cv';
+import portrait from '../assets/portrait.jpg';
+const years = [...new Set(CV.map((c) => c.year))];
+---
+<Base title="About 關於" description="武威桀 Wu Wei-Chieh（舛木 chuanontree）的簡介、學歷、展歷與獲獎、媒體報導與聯絡方式。" current="about" ogImage={portrait}>
+  <section class="wrap grid top">
+    <h1 class="h-display ttl">About</h1>
+    <figure class="pt">
+      <Picture src={portrait} alt="武威桀肖像，身穿黑色立領外套，雙手交握" widths={[400, 700, 1000]} sizes="(max-width: 900px) 100vw, 33vw" formats={['avif', 'webp']} loading="eager" />
+    </figure>
+    <div class="intro">
+      <p class="name"><span>武威桀</span><span class="en">Wu Wei-Chieh</span></p>
+      <p class="label">舛木 chuanontree · 新媒體藝術家</p>
+      <div class="prose">{ABOUT.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="wrap grid sec">
+    <h2 class="label side">學歷 Education</h2>
+    <ul class="rows">{EDUCATION.map((e) => <li>{e}</li>)}</ul>
+  </section>
+
+  <section class="wrap grid sec">
+    <h2 class="label side">展歷與獲獎 Exhibitions & Awards</h2>
+    <div class="rows cv">
+      {years.map((y) => (
+        <div class="yr">
+          <p class="y">{y}</p>
+          <ul>{CV.filter((c) => c.year === y).map((c) => <li><span class="ct">{c.title}</span><span class="ck">{c.kind}{c.place && `｜${c.place}`}</span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap grid sec">
+    <h2 class="label side">媒體報導 Press</h2>
+    <ul class="rows press">
+      {PRESS.map((p) => (
+        <li><a href={p.url} target="_blank" rel="noopener"><span class="pt2">{p.title}</span><span class="ck">{p.media}｜{p.date}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap grid sec" id="contact" aria-labelledby="ct">
+    <h2 id="ct" class="label side">聯絡 Contact</h2>
+    <div class="rows contact">
+      <a class="big" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <a class="big" href={`https://www.instagram.com/${SITE.instagram}/`} target="_blank" rel="noopener">Instagram @{SITE.instagram}</a>
+    </div>
+  </section>
+  <div class="wrap print-mark"><Logo size={36} /></div>
+</Base>
+
+<style>
+  .top { padding-top: clamp(28px, 5vw, 72px); padding-bottom: clamp(32px, 5vw, 80px); row-gap: 28px; align-items: start; }
+  .ttl { grid-column: 1 / -1; font-size: clamp(64px, 14vw, 240px); }
+  .pt { grid-column: 1 / span 4; margin: 0; }
+  .pt :global(img) { width: 100%; }
+  .intro { grid-column: 6 / span 7; }
+  .name { margin: 0 0 6px; font-weight: 900; font-size: clamp(32px, 4.4vw, 72px); letter-spacing: -0.04em; line-height: 1; display: flex; flex-wrap: wrap; gap: 0 0.4em; }
+  .name .en { color: var(--mute); }
+  .intro .label { margin: 0 0 28px; }
+  .sec { border-top: 1px solid var(--line); padding-block: clamp(28px, 4vw, 64px); row-gap: 14px; }
+  .side { grid-column: 1 / span 3; margin: 0; }
+  .rows { grid-column: 4 / span 9; list-style: none; margin: 0; padding: 0; }
+  ul.rows > li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .yr { display: grid; grid-template-columns: 90px 1fr; border-bottom: 1px solid var(--line); padding: 12px 0; }
+  .y { margin: 0; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .yr ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .yr li, .press a { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .ck { color: var(--mute); font-size: 14px; }
+  .press a:hover .pt2 { text-decoration: underline; text-underline-offset: 3px; }
+  .contact { display: grid; gap: 6px; }
+  .big { font-weight: 900; letter-spacing: -0.03em; font-size: clamp(24px, 3.6vw, 56px); line-height: 1.15; word-break: break-all; }
+  .big:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .print-mark { display: none; }
+  @media (max-width: 900px) {
+    .pt { grid-column: 1 / span 8; }
+    .intro, .side, .rows { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) { .pt { grid-column: 1 / -1; } .yr { grid-template-columns: 60px 1fr; } }
+
+  /* Print: clean A4 CV */
+  @media print {
+    @page { size: A4; margin: 16mm 16mm 18mm; }
+    .ttl { display: none; }
+    .top { padding: 0 0 8mm; grid-template-columns: 34mm 1fr; display: grid; column-gap: 8mm; }
+    .pt { grid-column: 1; }
+    .intro { grid-column: 2; }
+    .name { font-size: 22pt; }
+    .intro .label { margin-bottom: 4mm; }
+    .prose { font-size: 9.5pt; line-height: 1.65; max-width: none; }
+    .sec { padding: 4mm 0; grid-template-columns: 34mm 1fr; display: grid; column-gap: 8mm; break-inside: avoid; border-color: #bbb; }
+    .side, .rows { grid-column: auto; }
+    .side { color: #000; font-weight: 700; }
+    ul.rows > li, .yr { padding: 1.6mm 0; border-color: #ddd; }
+    .big { font-size: 11pt; font-weight: 700; }
+    .ck { font-size: 9pt; color: #444; }
+    .press a::after { content: ' ' attr(href); font-size: 8pt; color: #444; }
+    .print-mark { display: block; position: fixed; right: 0; top: 0; }
+    a { color: #000; }
+  }
+</style>

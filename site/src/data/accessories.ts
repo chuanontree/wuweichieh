@@ -1,0 +1,18 @@
+import type { ImageMetadata } from 'astro';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/accessories/*.jpg', { eager: true });
+
+export const GROUPS = [
+  { key: 'ring', zh: '戒指', en: 'Rings' },
+  { key: 'neck', zh: '頸飾', en: 'Necklaces & Pendants' },
+  { key: 'wrist', zh: '腕飾', en: 'Bracelets & Cuffs' },
+  { key: 'other', zh: '其他', en: 'Others' },
+] as const;
+
+export const ACCESSORIES = GROUPS.map((g) => ({
+  ...g,
+  items: Object.entries(files)
+    .filter(([p]) => p.includes(`/${g.key}-`))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([p, m], i) => ({ id: `${g.zh} ${String(i + 1).padStart(2, '0')}`, image: m.default, file: p })),
+}));

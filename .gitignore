@@ -4,3 +4,8 @@
 !.dev.vars.example
 .env*
 !.env.example
+
+# site
+site/node_modules
+site/dist
+site/.astro

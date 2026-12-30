@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../data/site';
+---
+<Base title="找不到頁面">
+  <section class="wrap" style="padding-block: 18vh;">
+    <h1 class="h-display" style="font-size: clamp(64px, 16vw, 260px);">404</h1>
+    <p style="margin-top: 24px;">這個頁面不存在。<a href={url('')} style="text-decoration: underline; text-underline-offset: 3px;">回到首頁</a></p>
+  </section>
+</Base>

@@ -1,0 +1,46 @@
+---
+import { Picture } from 'astro:assets';
+import { CATEGORIES, url } from '../data/site';
+interface Props { work: any; index: number }
+const { work, index } = Astro.props;
+const d = work.data;
+---
+<li class="row">
+  <a href={url(`works/${work.id}/`)} class="row-link grid">
+    <span class="no">{String(index).padStart(2, '0')}</span>
+    <span class="t">{d.title}</span>
+    <span class="y">{d.year}</span>
+    <span class="c">{CATEGORIES[d.category].zh}<span class="en"> {CATEGORIES[d.category].en}</span></span>
+  </a>
+  {d.cover && (
+    <div class="thumb" aria-hidden="true">
+      <Picture src={d.cover} alt="" widths={[480, 800]} sizes="(max-width: 720px) 100vw, 30vw" formats={['avif', 'webp']} loading="lazy" decoding="async" />
+      {d.coverNote && <span class="note label">{d.coverNote}</span>}
+    </div>
+  )}
+</li>
+<style>
+  .row { border-bottom: 1px solid var(--line); position: relative; }
+  .row-link { align-items: baseline; padding-block: clamp(14px, 1.6vw, 26px); transition: padding var(--t); }
+  .no { grid-column: span 1; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .t { grid-column: span 7; font-weight: 900; letter-spacing: -0.035em; line-height: 1.05; font-size: clamp(24px, 3.6vw, 60px); }
+  .y { grid-column: span 2; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .c { grid-column: span 2; font-size: 14px; text-align: right; }
+  .en { color: var(--mute); }
+  .thumb { display: none; }
+  .note { display: block; margin-top: 6px; text-transform: none; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 721px) {
+    .thumb { position: fixed; z-index: 40; pointer-events: none; width: min(28vw, 420px); left: var(--mx, 60vw); top: var(--my, 30vh); transform: translate(24px, -50%); }
+    .row.on .thumb { display: block; }
+    .row.on .row-link { padding-left: 1.2vw; }
+    .row-link:focus-visible { padding-left: 1.2vw; }
+  }
+  @media (max-width: 720px) {
+    .no { grid-column: span 2; }
+    .t { grid-column: span 10; font-size: clamp(24px, 7vw, 40px); }
+    .y { grid-column: 3 / span 4; margin-top: 6px; }
+    .c { grid-column: span 6; margin-top: 6px; }
+    .thumb { display: block; padding-bottom: 18px; }
+    .thumb :global(img) { width: 100%; }
+  }
+</style>
