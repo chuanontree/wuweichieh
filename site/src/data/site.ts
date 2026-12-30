@@ -3,7 +3,6 @@ export const SITE = {
   nameEn: 'CHUANONTREE',
   artist: '武威桀',
   artistEn: 'Wu Wei-Chieh',
-  tagline: '介面不只是傳遞情感的通道，它是情感的隱形作者。',
   description: '舛木 chuanontree（武威桀 Wu Wei-Chieh），新媒體藝術家。作品橫跨互動裝置、雕塑、繪畫、影像與飾品設計。',
   email: 'artxwwc@gmail.com',
   instagram: 'chuanontree',
