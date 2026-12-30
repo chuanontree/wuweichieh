@@ -87,22 +87,22 @@ const years = [...new Set(CV.map((c) => c.year))];
 
   /* Print: clean A4 CV */
   @media print {
-    @page { size: A4; margin: 16mm 16mm 18mm; }
+    @page { size: A4; margin: 12mm 14mm 12mm; }
     .ttl { display: none; }
-    .top { padding: 0 0 8mm; grid-template-columns: 34mm 1fr; display: grid; column-gap: 8mm; }
+    .top { padding: 0 0 4mm; grid-template-columns: 34mm 1fr; display: grid; column-gap: 8mm; }
     .pt { grid-column: 1; }
     .intro { grid-column: 2; }
     .name { font-size: 22pt; }
     .intro .label { margin-bottom: 4mm; }
-    .prose { font-size: 9.5pt; line-height: 1.65; max-width: none; }
-    .sec { padding: 4mm 0; grid-template-columns: 34mm 1fr; display: grid; column-gap: 8mm; break-inside: avoid; border-color: #bbb; }
+    .prose { font-size: 8.6pt; line-height: 1.55; max-width: none; } .prose p { margin: 0 0 1.4mm; }
+    .sec { padding: 2.4mm 0; grid-template-columns: 34mm 1fr; display: grid; column-gap: 8mm; break-inside: avoid; border-color: #bbb; }
     .side, .rows { grid-column: auto; }
     .side { color: #000; font-weight: 700; }
-    ul.rows > li, .yr { padding: 1.6mm 0; border-color: #ddd; }
+    ul.rows > li, .yr { padding: 1mm 0; font-size: 9pt; } .yr ul { gap: 0.6mm; } .yr, ul.rows > li { line-height: 1.4; border-color: #ddd; }
     .big { font-size: 11pt; font-weight: 700; }
     .ck { font-size: 9pt; color: #444; }
     .press a::after { content: ' ' attr(href); font-size: 8pt; color: #444; }
-    .print-mark { display: block; position: fixed; right: 0; top: 0; }
+    .print-mark { display: block; position: absolute; right: 0; top: 0; } main, body { position: relative; }
     a { color: #000; }
   }
 </style>
