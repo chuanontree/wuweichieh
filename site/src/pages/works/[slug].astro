@@ -79,10 +79,10 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
     )}
 
     {d.gallery.length > 0 && (
-      <section class="wrap gallery" aria-label="作品圖片">
+      <section class:list={["wrap gallery", d.galleryCols === 4 && "g4"]} aria-label="作品圖片">
         {d.gallery.map((g) => (
           <figure>
-            <Picture src={g.src} alt={g.alt} widths={[640, 1000, 1500]} sizes="(max-width: 720px) 100vw, 50vw" formats={['avif', 'webp']} loading="lazy" decoding="async" />
+            <Picture src={g.src} alt={g.alt} widths={[640, 1000, 1500]} sizes={d.galleryCols === 4 ? "(max-width: 720px) 50vw, 25vw" : "(max-width: 720px) 100vw, 50vw"} formats={['avif', 'webp']} loading="lazy" decoding="async" />
             {g.note && <figcaption class="label">{g.note}</figcaption>}
           </figure>
         ))}
@@ -161,6 +161,7 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
   .side { grid-column: 1 / span 3; margin: 0; }
   .body { grid-column: 4 / span 6; }
   .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); padding-bottom: clamp(32px, 5vw, 80px); }
+  .gallery.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .gallery figure { margin: 0; }
   .gallery :global(img) { width: 100%; height: auto; }
   .gallery figcaption { margin-top: 8px; text-transform: none; letter-spacing: 0.02em; line-height: 1.6; max-width: 40em; }
@@ -202,6 +203,7 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
   }
   @media (max-width: 720px) {
     .gallery { grid-template-columns: 1fr; }
+    .gallery.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .steps { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { .xray-layer { transition: none; } }
