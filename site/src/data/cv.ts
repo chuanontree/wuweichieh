@@ -7,6 +7,7 @@ export const EDUCATION = [
 ];
 
 export const CV: CvItem[] = [
+  { year: '2027', title: 'ONE ART TAIPEI', kind: '藝術博覽會', place: 'JR東日本大飯店' },
   { year: '2026', title: '第二屆明維藝新獎 銅獎', kind: '獲獎', place: '台北' },
   { year: '2026', title: '回返 設計聯展', kind: '展覽', place: '桃園高中展藝中心' },
   { year: '2025', title: 'WHATZ ART FAIR 2025', kind: '藝術博覽會', place: '台北' },
