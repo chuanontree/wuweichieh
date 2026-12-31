@@ -92,13 +92,15 @@ button { font: inherit; color: inherit; }
 }
 
 /* ── 會呼吸的網站：每 10 秒換一種狀態（見 scripts/cycle.ts） ── */
+html { --tile: 154px; }
+@media (max-width: 700px) { html { --tile: 110px; } }
 html.s-red body { --fg: #0a0a0a; --bg: #ff3322; --mute: #2a0805; --line: rgba(10, 10, 10, 0.28); }
 html.s-relief body { --fg: #0a0a0a; --bg: #e4e6e9; --mute: #33363b; --line: rgba(10, 10, 10, 0.22);
-  background: linear-gradient(rgba(238, 240, 243, 0.66), rgba(238, 240, 243, 0.66)), url('/wuweichieh/fx/silver.webp') center / cover fixed #e4e6e9; }
+  background: linear-gradient(rgba(238, 240, 243, 0.66), rgba(238, 240, 243, 0.66)), url('/wuweichieh/fx/silver-tile.webp') 0 0 / var(--tile) repeat fixed #e4e6e9; }
 html.s-marble body { --fg: #0a0a0a; --bg: #ececec; --mute: #34343a; --line: rgba(10, 10, 10, 0.2);
-  background: linear-gradient(rgba(246, 246, 246, 0.6), rgba(246, 246, 246, 0.6)), url('/wuweichieh/fx/marble.webp') center / cover fixed #ececec; }
+  background: linear-gradient(rgba(246, 246, 246, 0.6), rgba(246, 246, 246, 0.6)), url('/wuweichieh/fx/marble-tile.webp') 0 0 / var(--tile) repeat fixed #ececec; }
 html.s-hollow body { --fg: #ededed; --bg: #050505; --mute: #a3a3a3; --line: rgba(237, 237, 237, 0.2);
-  background: linear-gradient(rgba(5, 5, 5, 0.74), rgba(5, 5, 5, 0.74)), url('/wuweichieh/fx/glow.webp') center / cover fixed #050505; }
+  background: linear-gradient(rgba(5, 5, 5, 0.7), rgba(5, 5, 5, 0.7)), url('/wuweichieh/fx/green-tile.webp') 0 0 / calc(var(--tile) * 0.75) repeat fixed #050505; }
 html.s-hollow :is(.h-display, .h-section, .title) { color: transparent; -webkit-text-stroke: 1.2px #ededed; }
 html.s-inverse body:not(.dark) { --fg: #ededed; --bg: #0a0a0a; --mute: #8c8c8c; --line: rgba(237, 237, 237, 0.18); }
 html.s-inverse body.dark { --fg: #0a0a0a; --bg: #ffffff; --mute: #6b6b6b; --line: rgba(10, 10, 10, 0.16); }

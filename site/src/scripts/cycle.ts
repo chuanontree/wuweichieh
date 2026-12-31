@@ -24,7 +24,7 @@ let lastScroll = 0;
 addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
 
 // 預先載入材質，切換時不閃白
-const preload = () => ['silver', 'marble', 'glow'].forEach((n) => { const i = new Image(); i.src = `/wuweichieh/fx/${n}.webp`; });
+const preload = () => ['silver', 'marble', 'green'].forEach((n) => { const i = new Image(); i.src = `/wuweichieh/fx/${n}-tile.webp`; });
 
 interface Plan { cols: number; rows: number; cell: number; t: Float32Array; ox: number; oy: number; maxD: number; kind: Kind }
 
