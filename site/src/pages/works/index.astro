@@ -25,7 +25,7 @@ const years = [...new Set(works.map((w) => yearOf(w.data.year)).filter(Boolean))
       <span class="label">年份</span>
       <button type="button" class="f on" data-k="year" data-v="" aria-pressed="true">全部</button>
       {years.map((y) => <button type="button" class="f" data-k="year" data-v={y} aria-pressed="false">{y}</button>)}
-      <button type="button" class="f" data-k="year" data-v="wip" aria-pressed="false">製作中</button>
+      {works.some((w) => w.data.status) && <button type="button" class="f" data-k="year" data-v="wip" aria-pressed="false">製作中</button>}
     </div>
   </section>
 

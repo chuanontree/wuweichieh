@@ -45,6 +45,7 @@ const nav = [
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={url('fonts/inter-tight-900.woff2')} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
+    <script is:inline>try{var c=["","s-red","s-relief","s-hollow","s-marble","s-inverse"][+sessionStorage.getItem("cyc")||0];if(c)document.documentElement.classList.add(c)}catch(e){}</script>
   </head>
   <body class={dark ? 'dark' : ''}>
     <a class="skip" href="#main">跳到主要內容</a>
@@ -69,5 +70,9 @@ const nav = [
         <div class="end">© {new Date().getFullYear()} 舛木 chuanontree · 武威桀</div>
       </div>
     </footer>
-  </body>
+      <script>
+      import { initCycle } from '../scripts/cycle';
+      initCycle();
+    </script>
+</body>
 </html>
