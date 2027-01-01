@@ -9,6 +9,10 @@ cover: ../../assets/works/brand-visual/glow.jpg
 coverAlt: 黑底上發光的 W/U 標誌，下方拖曳出紫藍色光帶
 galleryCols: 4
 gallery:
+  - src: ../../assets/works/brand-visual/grass-wu.jpg
+    alt: 草皮上修剪出圓框「WU」標誌
+  - src: ../../assets/works/brand-visual/grass-swile.jpg
+    alt: 草皮上修剪出「SWILE」字樣與倒影
   - src: ../../assets/works/brand-visual/holo.jpg
     alt: 黑底上層疊的鐳射銀色破裂鬱金香與 FRAGILE 盾牌貼紙，邊緣撕裂
   - src: ../../assets/works/brand-visual/wu-relief.jpg
