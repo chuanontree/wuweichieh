@@ -13,7 +13,7 @@ gallery:
   - src: ../../assets/works/flower-is-fragile/gold.png
     alt: 金色圓形徽章，滿鑽底上浮起破裂鬱金香，下方金色日文「フラジール」
     note: フラジール 金章
-  - src: ../../assets/works/flower-is-fragile/shield.jpg
+  - src: ../../assets/works/flower-is-fragile/shield.png
     alt: 盾牌形標誌，深紅底上銀灰色破裂鬱金香，下方弧形排列「FRAGILE」字樣
     note: FRAGILE 盾牌
   - src: ../../assets/works/flower-is-fragile/pink.jpg
@@ -22,7 +22,7 @@ gallery:
   - src: ../../assets/works/flower-is-fragile/mint.jpg
     alt: 青綠底黑色破裂鬱金香，下方為日文「フラジール」
     note: フラジール
-  - src: ../../assets/works/flower-is-fragile/stone.jpg
+  - src: ../../assets/works/flower-is-fragile/stone.png
     alt: 石材質感的破裂鬱金香標誌浮雕
     note: 3D 模擬圖
 links:
