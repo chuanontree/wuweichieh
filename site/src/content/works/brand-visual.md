@@ -9,6 +9,10 @@ cover: ../../assets/works/brand-visual/glow.jpg
 coverAlt: 黑底上發光的 W/U 標誌，下方拖曳出紫藍色光帶
 galleryCols: 4
 gallery:
+  - src: ../../assets/works/brand-visual/holo.jpg
+    alt: 黑底上層疊的鐳射銀色破裂鬱金香與 FRAGILE 盾牌貼紙，邊緣撕裂
+  - src: ../../assets/works/brand-visual/wu-relief.jpg
+    alt: 青綠色龜裂底上金色圓框「WU」字樣浮雕，間以寶石花飾重複排列
   - src: ../../assets/works/brand-visual/silver.jpg
     alt: 銀色浮雕 W/U 標誌與花窗紋樣重複排列
   - src: ../../assets/works/brand-visual/damask.jpg
