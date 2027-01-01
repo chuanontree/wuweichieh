@@ -10,6 +10,9 @@ coverAlt: Flower is Fragile 標誌：紅底白色破裂鬱金香，下方寫 FRA
 exhibitions:
   - Flower is Fragile 個展｜台北｜2024
 gallery:
+  - src: ../../assets/works/flower-is-fragile/shield.jpg
+    alt: 盾牌形標誌，深紅底上銀灰色破裂鬱金香，下方弧形排列「FRAGILE」字樣
+    note: FRAGILE 盾牌
   - src: ../../assets/works/flower-is-fragile/pink.jpg
     alt: 粉紅底白色破裂鬱金香，下方為日文「フラジール」
     note: フラジール
