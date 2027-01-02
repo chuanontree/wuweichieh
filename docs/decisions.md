@@ -81,3 +81,4 @@
 - 品牌視覺新增兩張草皮壁紙（WU 標誌、SWILE 字樣），放在最前面。
 - SWILE Logo 頁新增金框青綠 W/U 徽章（IMG_0591），沿圓形去背，放在圖集第一張。
 - SWILE Logo 作品頁主圖改為銀色金屬質感線條、透明底（wu-2026-silver.png，使用者改口不要白色，新增 hero 欄位只用於作品頁；作品列表仍用原黑線白底圖，避免在白底列表看不見）。金框徽章只放在圖集，不當主圖。
+- SWILE Logo 圖集的 SWILE EVERYDAY、灰色 W/U、Banner 三張也去背成透明 PNG（原圖備份在 scratchpad）。

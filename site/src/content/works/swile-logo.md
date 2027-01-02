@@ -12,12 +12,12 @@ gallery:
   - src: ../../assets/works/swile-logo/wu-medal.png
     alt: 金色圓框徽章，青綠色龜裂底上浮起金色 W/U 標誌
     note: W/U 金框徽章
-  - src: ../../assets/works/swile-logo/everyday.jpg
+  - src: ../../assets/works/swile-logo/everyday.png
     alt: 深綠色 W/U 標誌，外圈環繞「SWILE EVERYDAY」字樣
     note: SWILE EVERYDAY
-  - src: ../../assets/works/swile-logo/logo.jpg
+  - src: ../../assets/works/swile-logo/logo.png
     alt: SWILE 標誌，圓圈內上方為 W、下方為 U
-  - src: ../../assets/works/swile-logo/banner.jpg
+  - src: ../../assets/works/swile-logo/banner.png
     alt: SWILE 橫幅，黑底上的青綠色圓形標誌
     note: SWILE Banner
 links:
