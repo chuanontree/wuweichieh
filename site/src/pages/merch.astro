@@ -38,10 +38,11 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
               )}
               {it.vars.length > 0 && (
                 <span class="sw" role="radiogroup" aria-label={`${it.id} 顏色`}>
-                  {it.vars.map((v, vi) => <button type="button" class="dot" role="radio" aria-checked={vi === 0 ? 'true' : 'false'} aria-label={v.name} title={v.name} style={`--c:${v.hex}`} data-name={v.name} data-thumb={v.thumb} data-full={v.full}></button>)}
+                  {it.vars.map((v, vi) => <button type="button" class="dot" role="radio" aria-checked={vi === 0 ? 'true' : 'false'} aria-label={v.name} title={v.name} style={`--c:${v.hex}`} data-mat={v.mat ? JSON.stringify(v.mat) : undefined} data-name={v.name} data-thumb={v.thumb} data-full={v.full}></button>)}
                   <span class="label cn">{it.vars[0].name}</span>
                 </span>
               )}
+              {it.model && <button type="button" class="m3d label" data-src={url(`models/${it.model}`)} data-title={it.id}>3D 檢視／AR →</button>}
               <a class="order-link label" href="#order" data-item={it.id} data-color={it.vars[0]?.name ?? ''}>訂製／預購 →</a></p>
           </li>
         ))}
@@ -69,6 +70,12 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
     <form method="dialog" class="closef"><button class="close" aria-label="關閉">✕</button></form>
         <figure><img id="lb-img" alt="" /><figcaption id="lb-cap" class="label"></figcaption></figure>
     <div class="lbv" id="lbv" role="group" aria-label="切換檢視" hidden></div>
+  </dialog>
+  <dialog id="m3" class="lb m3" aria-label="3D 檢視">
+    <form method="dialog" class="closef"><button class="close" aria-label="關閉">✕</button></form>
+    <div class="m3stage" id="m3stage"></div>
+    <div class="m3bar"><span class="label" id="m3cap"></span><span class="m3sw" id="m3sw" role="radiogroup" aria-label="顏色"></span></div>
+    <p class="label m3hint" id="m3hint">拖曳旋轉・雙指縮放</p>
   </dialog>
 </Base>
 
@@ -117,6 +124,15 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   .lbv { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 16px); transform: translateX(-50%); z-index: 5; display: flex; border: 1px solid #ededed; }
   .lbv :global(button) { background: none; border: 0; color: #ededed; padding: 10px 20px; font: inherit; font-size: 14px; cursor: pointer; }
   .lbv :global(button[aria-pressed='true']) { background: #ededed; color: #0a0a0a; }
+  .m3d { display: inline-block; background: none; border: 0; padding: 0; margin-top: 6px; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font: inherit; }
+  .m3stage { position: absolute; inset: calc(env(safe-area-inset-top) + 72px) 0 calc(env(safe-area-inset-bottom) + 110px); }
+  .m3stage :global(model-viewer) { width: 100%; height: 100%; background: #141414; --poster-color: #141414; }
+  .m3bar { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 44px); display: flex; gap: 14px; justify-content: center; align-items: center; color: #ededed; }
+  .m3sw { display: flex; gap: 10px; }
+  .m3hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 14px); text-align: center; color: #8a8a8a; margin: 0; }
+  .m3 :global(.ar-go) { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #ededed; color: #0a0a0a; border: 0; padding: 12px 20px; font: inherit; font-size: 14px; cursor: pointer; }
+  .m3 .dot { border-color: rgba(255,255,255,.5); }
+  .m3 .dot[aria-checked='true'] { outline-color: #ededed; }
   .sw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
   .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 1px solid rgba(0,0,0,.25); padding: 0; cursor: pointer; outline-offset: 3px; }
   .dot[aria-checked='true'] { outline: 1.5px solid var(--fg); }
@@ -178,4 +194,44 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
     const body = [`類型：${v('kind')}`, `品項：${v('item')}`, `尺寸／數量：${v('spec')}`, `姓名：${v('name')}`, `聯絡方式：${v('contact')}`, '', `備註：`, v('note')].join('\n');
     location.href = `mailto:artxwwc@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   });
+
+  // 3D 檢視：按下才載入 model-viewer；顏色跟著色票換材質
+  const m3 = document.getElementById('m3') as HTMLDialogElement;
+  const m3stage = document.getElementById('m3stage')!, m3sw = document.getElementById('m3sw')!, m3cap = document.getElementById('m3cap')!;
+  let mv: any = null, orig: number[][] = [];
+  const applyMat = (mat: { metal: number[]; enamel?: number[] }) => {
+    if (!mv?.model) return;
+    const ms = mv.model.materials;
+    ms.forEach((m: any, i: number) => {
+      const isEnamel = i > 0 && mat.enamel;
+      const c = isEnamel ? mat.enamel! : (m.pbrMetallicRoughness.baseColorTexture?.texture && mat.metal === undefined ? orig[i] : mat.metal);
+      m.pbrMetallicRoughness.setBaseColorFactor([...c, 1]);
+    });
+  };
+  document.querySelectorAll<HTMLButtonElement>('.m3d').forEach((b) => b.addEventListener('click', async () => {
+    const li = b.closest('li')!;
+    const dots = [...li.querySelectorAll<HTMLButtonElement>('.sw .dot')];
+    const sel = dots.findIndex((d) => d.getAttribute('aria-checked') === 'true');
+    m3cap.textContent = b.dataset.title!;
+    m3sw.innerHTML = '';
+    let pick = (_: number) => {};
+    dots.forEach((d, i) => {
+      const x = d.cloneNode(true) as HTMLButtonElement; x.removeAttribute('data-thumb'); x.removeAttribute('data-full');
+      x.addEventListener('click', () => { pick(i); d.click(); }); m3sw.appendChild(x);
+    });
+    pick = (i: number) => {
+      m3sw.querySelectorAll('.dot').forEach((x, xi) => x.setAttribute('aria-checked', String(xi === i)));
+      const mat = dots[i]?.dataset.mat; if (mat) applyMat(JSON.parse(mat));
+    };
+    m3.showModal();
+    await import('@google/model-viewer');
+    m3stage.innerHTML = '';
+    mv = document.createElement('model-viewer');
+    const attrs: Record<string, string> = { src: new URL(b.dataset.src!, location.href).href, alt: `${b.dataset.title} 3D 模型`, ar: '', 'ar-modes': 'webxr scene-viewer quick-look', 'ar-scale': 'auto', 'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none', 'environment-image': 'neutral', exposure: '1.1', 'shadow-intensity': '0.6', 'camera-orbit': '20deg 35deg auto', 'auto-rotate': '', 'auto-rotate-delay': '2500' };
+    for (const [k, v] of Object.entries(attrs)) mv.setAttribute(k, v);
+    const go = document.createElement('button'); go.type = 'button'; go.slot = 'ar-button'; go.className = 'ar-go'; go.textContent = '放進你的空間 View in your space'; mv.append(go);
+    mv.addEventListener('load', () => { orig = mv.model.materials.map((m: any) => m.pbrMetallicRoughness.baseColorFactor.slice(0, 3)); pick(Math.max(sel, 0)); }, { once: true });
+    m3stage.appendChild(mv);
+  }));
+  m3.addEventListener('close', () => { m3stage.innerHTML = ''; mv = null; });
 </script>

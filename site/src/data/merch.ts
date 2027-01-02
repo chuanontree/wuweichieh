@@ -6,14 +6,15 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/merch/*.{j
 
 // 每件商品的名稱與尺寸（key 為「分類-編號」）
 // 顏色款：檔名加 @色名，例如 charm-01@rose.png；colors 的順序就是頁面上的順序，第一個為預設
-type Color = { slug: string; name: string; hex: string };
-const BS = { slug: 'blacksilver', name: '黑銀', hex: 'linear-gradient(135deg,#161616 50%,#C9C9C9 50%)' };
-const RS = { slug: 'redsilver', name: '紅銀', hex: 'linear-gradient(135deg,#A8202A 50%,#C9C9C9 50%)' };
-const WG = { slug: 'whitegold', name: '白金', hex: 'linear-gradient(135deg,#F0EEE8 50%,#C9A54A 50%)' };
+type Color = { slug: string; name: string; hex: string; mat?: { metal: number[]; enamel?: number[] } };
+const SILVER = [0.83, 0.86, 0.89], GOLDM = [1.0, 0.76, 0.33];
+const BS = { slug: 'blacksilver', name: '黑銀', hex: 'linear-gradient(135deg,#161616 50%,#C9C9C9 50%)', mat: { metal: SILVER, enamel: [0.013, 0.013, 0.013] } };
+const RS = { slug: 'redsilver', name: '紅銀', hex: 'linear-gradient(135deg,#A8202A 50%,#C9C9C9 50%)', mat: { metal: SILVER, enamel: [0.42, 0.012, 0.02] } };
+const WG = { slug: 'whitegold', name: '白金', hex: 'linear-gradient(135deg,#F0EEE8 50%,#C9A54A 50%)', mat: { metal: GOLDM, enamel: [0.86, 0.85, 0.8] } };
 const SV = { slug: 'silver', name: '銀', hex: 'linear-gradient(135deg,#EDEDED,#9A9A9A)' };
 const GD = { slug: 'gold', name: '金', hex: 'linear-gradient(135deg,#F1D78A,#A9802F)' };
 const ENAMEL = (first: Color) => [first, ...[BS, RS, WG].filter((c) => c !== first)];
-export const MERCH_META: Record<string, { name: string; size?: string; colors?: Color[]; views?: string[] }> = {
+export const MERCH_META: Record<string, { name: string; size?: string; colors?: Color[]; views?: string[]; model?: string }> = {
   'charm-01': {
     name: 'FIF 布偶吊飾',
     size: '約 8 × 6 × 2.5 cm',
@@ -27,10 +28,10 @@ export const MERCH_META: Record<string, { name: string; size?: string; colors?: 
     ],
   },
   'accessory-01': { name: '戒指 02', colors: [BS] },
-  'accessory-02': { name: '戒指 03', colors: ENAMEL(RS) },
+  'accessory-02': { name: '戒指 03', colors: ENAMEL(RS), model: 'merch-ring-03.glb' },
   'accessory-03': { name: '戒指 06', colors: ENAMEL(WG) },
   'accessory-04': { name: '戒指 12', colors: [BS] },
-  'accessory-05': { name: '戒指 13', colors: ENAMEL(RS) },
+  'accessory-05': { name: '戒指 13', colors: ENAMEL(RS), model: 'merch-ring-13.glb' },
   'accessory-06': { name: '戒指 14', colors: [SV, GD] },
   'accessory-07': { name: '頸飾 03', colors: [SV, GD] },
   'accessory-08': { name: '頸飾 09', colors: [BS] },
@@ -63,7 +64,7 @@ export const MERCH = MERCH_GROUPS.map((g) => {
         .filter((c) => c.image) as (Color & { image: ImageMetadata })[];
       const imgs = colors.length ? [colors[0].image] : all.filter((e) => !e.color).sort((a, b) => a.view - b.view).map((e) => e.image);
       const views = imgs.length > 1 ? imgs.map((_, vi) => meta?.views?.[vi] ?? `圖 ${vi + 1}`) : [];
-      return { id: meta?.name ?? `${g.zh} ${String(i + 1).padStart(2, '0')}`, size: meta?.size, image: imgs[0], images: imgs, colors, views };
+      return { id: meta?.name ?? `${g.zh} ${String(i + 1).padStart(2, '0')}`, size: meta?.size, image: imgs[0], images: imgs, colors, views, model: meta?.model };
     }),
   };
 }).filter((g) => g.items.length);
