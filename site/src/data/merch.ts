@@ -5,9 +5,22 @@ import type { ImageMetadata } from 'astro';
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/merch/*.{jpg,png}', { eager: true });
 
 // 每件商品的名稱與尺寸（key 為「分類-編號」）
-export const MERCH_META: Record<string, { name: string; size?: string }> = {
-  'charm-01': { name: 'FIF 布偶吊飾', size: '約 8 × 6 × 2.5 cm' },
-  'apparel-01': { name: 'FIF 黑色長袖款' },
+// 顏色款：檔名加 @色名，例如 charm-01@rose.png；colors 的順序就是頁面上的順序，第一個為預設
+type Color = { slug: string; name: string; hex: string };
+export const MERCH_META: Record<string, { name: string; size?: string; colors?: Color[]; views?: string[] }> = {
+  'charm-01': {
+    name: 'FIF 布偶吊飾',
+    size: '約 8 × 6 × 2.5 cm',
+    colors: [
+      { slug: 'rose', name: '乾燥玫瑰', hex: '#C9A3A4' },
+      { slug: 'haze', name: '霧霾藍', hex: '#9AAAB8' },
+      { slug: 'sage', name: '鼠尾草綠', hex: '#A3B0A0' },
+      { slug: 'oat', name: '燕麥奶茶', hex: '#CDB9A5' },
+      { slug: 'lilac', name: '灰紫', hex: '#ACA3B6' },
+      { slug: 'mustard', name: '霧芥黃', hex: '#C8BD96' },
+    ],
+  },
+  'apparel-01': { name: 'FIF 黑色長袖款', views: ['正面', '背面'] },
 };
 
 export const MERCH_GROUPS = [
@@ -19,19 +32,24 @@ export const MERCH_GROUPS = [
 const entries = Object.entries(files)
   .map(([p, m]) => {
     const f = p.split('/').pop()!.replace(/\.(jpg|png)$/, '');
-    const mm = /^([a-z]+)-(\d+)(?:-(\d+))?$/.exec(f);
-    return mm ? { group: mm[1], key: `${mm[1]}-${mm[2]}`, view: Number(mm[3] ?? 1), image: m.default } : null;
+    const mm = /^([a-z]+)-(\d+)(?:-(\d+))?(?:@([a-z]+))?$/.exec(f);
+    return mm ? { group: mm[1], key: `${mm[1]}-${mm[2]}`, view: Number(mm[3] ?? 1), color: mm[4], image: m.default } : null;
   })
-  .filter(Boolean) as { group: string; key: string; view: number; image: ImageMetadata }[];
+  .filter(Boolean) as { group: string; key: string; view: number; color?: string; image: ImageMetadata }[];
 
 export const MERCH = MERCH_GROUPS.map((g) => {
   const keys = [...new Set(entries.filter((e) => e.group === g.key).map((e) => e.key))].sort();
   return {
     ...g,
     items: keys.map((k, i) => {
-      const imgs = entries.filter((e) => e.key === k).sort((a, b) => a.view - b.view).map((e) => e.image);
       const meta = MERCH_META[k];
-      return { id: meta?.name ?? `${g.zh} ${String(i + 1).padStart(2, '0')}`, size: meta?.size, image: imgs[0], images: imgs };
+      const all = entries.filter((e) => e.key === k);
+      const colors = (meta?.colors ?? [])
+        .map((c) => ({ ...c, image: all.find((e) => e.color === c.slug)?.image }))
+        .filter((c) => c.image) as (Color & { image: ImageMetadata })[];
+      const imgs = colors.length ? [colors[0].image] : all.filter((e) => !e.color).sort((a, b) => a.view - b.view).map((e) => e.image);
+      const views = imgs.length > 1 ? imgs.map((_, vi) => meta?.views?.[vi] ?? `圖 ${vi + 1}`) : [];
+      return { id: meta?.name ?? `${g.zh} ${String(i + 1).padStart(2, '0')}`, size: meta?.size, image: imgs[0], images: imgs, colors, views };
     }),
   };
 }).filter((g) => g.items.length);

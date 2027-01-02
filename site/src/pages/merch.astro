@@ -6,7 +6,12 @@ import { MERCH } from '../data/merch';
 const groups = await Promise.all(
   MERCH.map(async (g) => ({
     ...g,
-    items: await Promise.all(g.items.map(async (it) => ({ ...it, large: await Promise.all(it.images.map(async (im) => (await getImage({ src: im, width: 1600, format: 'webp', quality: 86 })).src)) }))),
+    items: await Promise.all(g.items.map(async (it) => ({
+      ...it,
+      large: await Promise.all(it.images.map(async (im) => (await getImage({ src: im, width: 1600, format: 'webp', quality: 86 })).src)),
+      thumbs: await Promise.all(it.images.map(async (im) => (await getImage({ src: im, width: 600, format: 'webp', quality: 82 })).src)),
+      vars: await Promise.all(it.colors.map(async (c) => ({ ...c, thumb: (await getImage({ src: c.image, width: 600, format: 'webp', quality: 82 })).src, full: (await getImage({ src: c.image, width: 1600, format: 'webp', quality: 86 })).src }))),
+    }))),
   })),
 );
 const total = groups.reduce((n, g) => n + g.items.length, 0);
@@ -23,11 +28,21 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
       <ul class="wall" role="list">
         {g.items.map((it, ii) => (
           <li>
-            <button type="button" class="tile" data-full={JSON.stringify(it.large)} data-cap={it.size ? `${it.id}｜${it.size}` : it.id} aria-label={`放大檢視 ${it.id}`}>
+            <button type="button" class="tile" data-full={JSON.stringify(it.large)} data-views={JSON.stringify(it.views)} data-cap={it.size ? `${it.id}｜${it.size}` : it.id} aria-label={`放大檢視 ${it.id}`}>
               <Picture src={it.image} alt={`${it.id}`} widths={[360, 600]} sizes="(max-width: 720px) 50vw, 25vw" formats={['avif', 'webp']} loading={gi === 0 && ii < 4 ? "eager" : "lazy"} fetchpriority={gi === 0 && ii === 0 ? "high" : "auto"} decoding="async" />
-              {it.images[1] && <Picture src={it.images[1]} alt="" widths={[360, 600]} sizes="(max-width: 720px) 50vw, 25vw" formats={['avif', 'webp']} loading="lazy" decoding="async" class="alt" />}
             </button>
-            <p class="cap"><span class="nm">{it.id}</span>{it.images.length > 1 && <span class="label sz">{it.images.length} 張圖（點圖可切換）</span>}{it.size && <span class="label sz">{it.size}</span>}<a class="order-link label" href="#order" data-item={it.id}>訂製／預購 →</a></p>
+            <p class="cap"><span class="nm">{it.id}</span>{it.size && <span class="label sz">{it.size}</span>}{it.views.length > 0 && (
+                <span class="vw" role="group" aria-label={`${it.id} 檢視`}>
+                  {it.views.map((v, vi) => <button type="button" class="vb" aria-pressed={vi === 0 ? 'true' : 'false'} data-i={vi} data-thumb={it.thumbs[vi]}>{v}</button>)}
+                </span>
+              )}
+              {it.vars.length > 0 && (
+                <span class="sw" role="radiogroup" aria-label={`${it.id} 顏色`}>
+                  {it.vars.map((v, vi) => <button type="button" class="dot" role="radio" aria-checked={vi === 0 ? 'true' : 'false'} aria-label={v.name} title={v.name} style={`--c:${v.hex}`} data-name={v.name} data-thumb={v.thumb} data-full={v.full}></button>)}
+                  <span class="label cn">{it.vars[0].name}</span>
+                </span>
+              )}
+              <a class="order-link label" href="#order" data-item={it.id} data-color={it.vars[0]?.name ?? ''}>訂製／預購 →</a></p>
           </li>
         ))}
       </ul>
@@ -51,10 +66,9 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
     </form>
   </section>
   <dialog id="lb" class="lb" aria-label="放大檢視">
-    <form method="dialog"><button class="close" aria-label="關閉">Close ✕</button></form>
-    <button type="button" class="nav prev" aria-label="上一張">←</button>
-    <figure><img id="lb-img" alt="" /><figcaption id="lb-cap" class="label"></figcaption></figure>
-    <button type="button" class="nav nx" aria-label="下一張">→</button>
+    <form method="dialog" class="closef"><button class="close" aria-label="關閉">✕</button></form>
+        <figure><img id="lb-img" alt="" /><figcaption id="lb-cap" class="label"></figcaption></figure>
+    <div class="lbv" id="lbv" role="group" aria-label="切換檢視" hidden></div>
   </dialog>
 </Base>
 
@@ -68,23 +82,23 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   .tile { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
   .tile :global(img) { width: 100%; height: 100%; object-fit: contain; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
   .tile { position: relative; }
-  .tile :global(.alt) { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; }
-  .tile:hover :global(.alt) { opacity: 1; }
   .tile:hover :global(img) { transform: scale(1.03); }
+  .lb { position: fixed; inset: 0; border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #141414; color: #ededed; overflow: hidden; }
+  .lb[open] { display: block; }
+  .lb::backdrop { background: #141414; }
+  .lb figure { margin: 0; position: absolute; inset: calc(env(safe-area-inset-top) + 76px) 16px calc(env(safe-area-inset-bottom) + 76px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .lb img { max-height: 100%; max-width: 100%; min-height: 0; width: auto; height: auto; object-fit: contain; flex: 0 1 auto; }
+  .lb figcaption { margin-top: 12px; color: #a8a8a8; text-align: center; }
+  .closef { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 14px); z-index: 5; margin: 0; }
+  .close { width: 48px; height: 48px; border-radius: 50%; background: rgba(237,237,237,.14); border: 1px solid rgba(237,237,237,.6); color: #ededed; cursor: pointer; font-size: 22px; line-height: 1; display: grid; place-items: center; }
+  .close:hover { background: #ededed; color: #0a0a0a; }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 48px; height: 72px; background: none; border: 0; color: inherit; font-size: 28px; cursor: pointer; }
+  .prev { left: 4px; } .nx { right: 4px; }
   .cap { margin: 10px 0 0; display: grid; gap: 4px; }
   .nm { font-weight: 900; font-size: 15px; letter-spacing: -0.01em; }
   .sz { color: var(--mute); }
   .crumb { margin: 0 0 8px !important; } .crumb a { color: inherit; }
   .soon { margin: 0; font-size: clamp(18px, 2vw, 26px); font-weight: 900; color: var(--mute); padding-block: clamp(40px, 8vw, 120px); }
-  .lb { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100vh; background: rgba(10, 10, 10, 0.97); color: #ededed; }
-  .lb[open] { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; }
-  .lb::backdrop { background: transparent; }
-  .lb figure { margin: 0; display: grid; place-items: center; height: 100vh; padding: 56px 0 40px; grid-column: 2; }
-  .lb img { max-height: calc(100vh - 120px); max-width: 100%; width: auto; object-fit: contain; }
-  .lb figcaption { margin-top: 10px; color: #8c8c8c; }
-  .close { position: absolute; right: 20px; top: 16px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 13px; letter-spacing: 0.06em; }
-  .nav { background: none; border: 0; color: inherit; font-size: 28px; cursor: pointer; height: 100%; }
-  .prev { grid-column: 1; grid-row: 1; } .nx { grid-column: 3; grid-row: 1; }
   .order { padding-block: clamp(28px, 4vw, 56px) clamp(48px, 8vw, 120px); border-top: 1px solid var(--line); }
   .of { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; max-width: 880px; }
   .of label { display: grid; gap: 6px; }
@@ -97,10 +111,19 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   .send { justify-self: start; background: var(--fg); color: var(--bg); border: 0; padding: 14px 24px; font: inherit; font-weight: 900; font-size: 15px; cursor: pointer; }
   .hint { margin: 0; } .hint a { color: inherit; }
   .order-link { color: inherit; margin-top: 4px; }
+  .vw { display: inline-flex; margin-top: 6px; border: 1px solid var(--fg); width: max-content; }
+  .vb { background: none; border: 0; padding: 6px 14px; font: inherit; font-size: 13px; color: inherit; cursor: pointer; }
+  .vb[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+  .lbv { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 16px); transform: translateX(-50%); z-index: 5; display: flex; border: 1px solid #ededed; }
+  .lbv :global(button) { background: none; border: 0; color: #ededed; padding: 10px 20px; font: inherit; font-size: 14px; cursor: pointer; }
+  .lbv :global(button[aria-pressed='true']) { background: #ededed; color: #0a0a0a; }
+  .sw { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--c); border: 1px solid rgba(0,0,0,.25); padding: 0; cursor: pointer; outline-offset: 3px; }
+  .dot[aria-checked='true'] { outline: 1.5px solid var(--fg); }
+  .cn { margin-left: 4px; }
   @media (max-width: 720px) { .of { grid-template-columns: 1fr; } }
   @media (max-width: 720px) {
     .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lb[open] { grid-template-columns: 40px 1fr 40px; }
   }
 </style>
 
@@ -109,23 +132,44 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   const img = document.getElementById('lb-img') as HTMLImageElement;
   const cap = document.getElementById('lb-cap')!;
   const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.tile'));
-  let set: string[] = [], cur = 0, name = '', opener: HTMLElement | null = null;
+  const lbv = document.getElementById('lbv')!;
+  let set: string[] = [], views: string[] = [], cur = 0, name = '', opener: HTMLElement | null = null;
   const show = (i: number) => {
     cur = (i + set.length) % set.length;
-    img.src = set[cur]; img.alt = name; cap.textContent = set.length > 1 ? `${name}　${cur + 1} / ${set.length}` : name;
+    img.src = set[cur]; img.alt = name; cap.textContent = views.length ? `${name}｜${views[cur]}` : name;
+    lbv.querySelectorAll('button').forEach((b, bi) => b.setAttribute('aria-pressed', String(bi === cur)));
   };
   tiles.forEach((t) => t.addEventListener('click', () => {
-    opener = t; set = JSON.parse(t.dataset.full!); name = t.dataset.cap!; show(0); lb.showModal();
-    lb.querySelectorAll<HTMLElement>('.nav').forEach((n) => (n.style.visibility = set.length > 1 ? 'visible' : 'hidden'));
+    opener = t; set = JSON.parse(t.dataset.full!); views = JSON.parse(t.dataset.views || '[]'); name = t.dataset.cap!;
+    lbv.innerHTML = ''; lbv.hidden = views.length < 2;
+    views.forEach((v, vi) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v; b.addEventListener('click', () => show(vi)); lbv.appendChild(b); });
+    const start = Number(t.dataset.view || 0); show(start); lb.showModal();
   }));
-  lb.querySelector('.prev')!.addEventListener('click', () => show(cur - 1));
-  lb.querySelector('.nx')!.addEventListener('click', () => show(cur + 1));
+  document.querySelectorAll<HTMLElement>('.vw').forEach((vw) => {
+    const tile = vw.closest('li')!.querySelector<HTMLButtonElement>('.tile')!;
+    vw.querySelectorAll<HTMLButtonElement>('.vb').forEach((b) => b.addEventListener('click', () => {
+      vw.querySelectorAll('.vb').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const im = tile.querySelector('img')!; tile.querySelectorAll('source').forEach((so) => so.remove());
+      im.removeAttribute('srcset'); im.src = b.dataset.thumb!; tile.dataset.view = b.dataset.i!;
+    }));
+  });
+  document.querySelectorAll<HTMLElement>('.sw').forEach((sw) => {
+    const li = sw.closest('li')!; const tile = li.querySelector<HTMLButtonElement>('.tile')!; const cn = sw.querySelector('.cn')!;
+    const link = li.querySelector<HTMLAnchorElement>('.order-link')!; const base = tile.dataset.cap!;
+    sw.querySelectorAll<HTMLButtonElement>('.dot').forEach((d) => d.addEventListener('click', () => {
+      sw.querySelectorAll('.dot').forEach((x) => x.setAttribute('aria-checked', String(x === d)));
+      const im = tile.querySelector('img')!; tile.querySelectorAll('source').forEach((so) => so.remove());
+      im.removeAttribute('srcset'); im.src = d.dataset.thumb!;
+      tile.dataset.full = JSON.stringify([d.dataset.full]); tile.dataset.view = '0'; tile.dataset.cap = `${base}｜${d.dataset.name}`;
+      cn.textContent = d.dataset.name!; link.dataset.color = d.dataset.name!;
+    }));
+  });
   lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
   lb.addEventListener('close', () => opener?.focus());
   lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
   const of = document.getElementById('order-form') as HTMLFormElement;
   document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => a.addEventListener('click', () => {
-    (document.getElementById('of-item') as HTMLInputElement).value = a.dataset.item!;
+    (document.getElementById('of-item') as HTMLInputElement).value = a.dataset.color ? `${a.dataset.item}（顏色：${a.dataset.color}）` : a.dataset.item!;
   }));
   of.addEventListener('submit', (e) => {
     e.preventDefault();

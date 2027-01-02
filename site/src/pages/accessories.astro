@@ -31,7 +31,7 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
     </section>
   ))}
   <dialog id="lb" class="lb" aria-label="放大檢視">
-    <form method="dialog"><button class="close" aria-label="關閉">Close ✕</button></form>
+    <form method="dialog" class="closef"><button class="close" aria-label="關閉">✕</button></form>
     <button type="button" class="nav prev" aria-label="上一張">←</button>
     <figure><img id="lb-img" alt="" /><figcaption id="lb-cap" class="label"></figcaption></figure>
     <button type="button" class="nav nx" aria-label="下一張">→</button>
@@ -48,19 +48,20 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   .tile { display: block; width: 100%; padding: 0; border: 0; background: #0a0a0a; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
   .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
   .tile:hover :global(img) { transform: scale(1.03); }
+  .lb { position: fixed; inset: 0; border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100vw; height: 100dvh; background: #141414; color: #ededed; overflow: hidden; }
+  .lb[open] { display: block; }
+  .lb::backdrop { background: #141414; }
+  .lb figure { margin: 0; position: absolute; inset: calc(env(safe-area-inset-top) + 76px) 56px calc(env(safe-area-inset-bottom) + 56px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .lb img { max-height: 100%; max-width: 100%; min-height: 0; width: auto; height: auto; object-fit: contain; flex: 0 1 auto; }
+  .lb figcaption { margin-top: 12px; color: #a8a8a8; text-align: center; }
+  .closef { position: absolute; right: 14px; top: calc(env(safe-area-inset-top) + 14px); z-index: 5; margin: 0; }
+  .close { width: 48px; height: 48px; border-radius: 50%; background: rgba(237,237,237,.14); border: 1px solid rgba(237,237,237,.6); color: #ededed; cursor: pointer; font-size: 22px; line-height: 1; display: grid; place-items: center; }
+  .close:hover { background: #ededed; color: #0a0a0a; }
+  .nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 48px; height: 72px; background: none; border: 0; color: inherit; font-size: 28px; cursor: pointer; }
+  .prev { left: 4px; } .nx { right: 4px; }
   .cap { margin: 8px 0 0; }
-  .lb { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100vh; background: rgba(10, 10, 10, 0.97); color: #ededed; }
-  .lb[open] { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; }
-  .lb::backdrop { background: transparent; }
-  .lb figure { margin: 0; display: grid; place-items: center; height: 100vh; padding: 56px 0 40px; grid-column: 2; }
-  .lb img { max-height: calc(100vh - 120px); max-width: 100%; width: auto; object-fit: contain; }
-  .lb figcaption { margin-top: 10px; color: #8c8c8c; }
-  .close { position: absolute; right: 20px; top: 16px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 13px; letter-spacing: 0.06em; }
-  .nav { background: none; border: 0; color: inherit; font-size: 28px; cursor: pointer; height: 100%; }
-  .prev { grid-column: 1; grid-row: 1; } .nx { grid-column: 3; grid-row: 1; }
   @media (max-width: 720px) {
     .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .lb[open] { grid-template-columns: 40px 1fr 40px; }
   }
 </style>
 
