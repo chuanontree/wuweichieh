@@ -12,7 +12,6 @@ const years = [...new Set(works.map((w) => yearOf(w.data.year)).filter(Boolean))
 <Base title="Works 作品索引" description="舛木 chuanontree 全部作品的文字索引，可依類別與年份篩選。" current="works">
   <section class="wrap top">
     <h1 class="h-display ttl">Works</h1>
-    <a class="merch label" href={url('merch/')}>周邊商品 Merchandise →</a>
     <p class="label count"><span id="n">{works.length}</span> / {works.length} 件作品</p>
   </section>
 
@@ -21,6 +20,7 @@ const years = [...new Set(works.map((w) => yearOf(w.data.year)).filter(Boolean))
       <span class="label">類別</span>
       <button type="button" class="f on" data-k="cat" data-v="" aria-pressed="true">全部</button>
       {cats.map((c) => <button type="button" class="f" data-k="cat" data-v={c} aria-pressed="false">{CATEGORIES[c].zh} {CATEGORIES[c].en}</button>)}
+      <a class="f merch" href={url('merch/')}>周邊商品 Merchandise →</a>
     </div>
     <div class="group" role="group" aria-label="年份">
       <span class="label">年份</span>
@@ -57,7 +57,7 @@ const years = [...new Set(works.map((w) => yearOf(w.data.year)).filter(Boolean))
   .top { padding-top: clamp(28px, 5vw, 72px); display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .ttl { font-size: clamp(64px, 14vw, 240px); }
   .count { margin: 0 0 1.2vw; }
-  .merch { margin: 0 0 1.2vw auto; border: 1px solid var(--fg); padding: 8px 14px; color: inherit; text-decoration: none; }
+  .merch { color: inherit; text-decoration: none; border-color: var(--fg); }
   .merch:hover { background: var(--fg); color: var(--bg); }
   .filters { padding-block: 28px 20px; display: grid; gap: 10px; border-bottom: 1px solid var(--ink); }
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -97,7 +97,7 @@ const years = [...new Set(works.map((w) => yearOf(w.data.year)).filter(Boolean))
   const items = Array.from(document.querySelectorAll<HTMLElement>('#idx li'));
   const n = document.getElementById('n')!;
   const empty = document.getElementById('empty')!;
-  document.querySelectorAll<HTMLButtonElement>('.f').forEach((b) =>
+  document.querySelectorAll<HTMLButtonElement>('button.f').forEach((b) =>
     b.addEventListener('click', () => {
       const k = b.dataset.k!;
       state[k] = b.dataset.v!;
