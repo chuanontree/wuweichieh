@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../data/site';
+import { Picture, getImage } from 'astro:assets';
+import { MERCH } from '../data/merch';
+const groups = await Promise.all(
+  MERCH.map(async (g) => ({
+    ...g,
+    items: await Promise.all(g.items.map(async (it) => ({ ...it, large: (await getImage({ src: it.image, width: 1600, format: 'webp', quality: 82 })).src }))),
+  })),
+);
+const total = groups.reduce((n, g) => n + g.items.length, 0);
+---
+<Base title="Merchandise 周邊商品" description="舛木 chuanontree 的周邊商品：衣服、飾品與吊飾。" current="works" ogImage={groups[0]?.items[0]?.image}>
+  <section class="wrap top">
+    <p class="label crumb"><a href={url('works/')}>Works</a> / 周邊商品</p>
+    <h1 class="h-display ttl">Merchandise</h1>
+    <p class="label">WWC Studio · 周邊商品{total > 0 && ` · ${total} 件`}</p>
+  </section>
+  {groups.map((g, gi) => (
+    <section class="wrap grp" aria-labelledby={`g-${g.key}`}>
+      <h2 id={`g-${g.key}`} class="gh"><span>{g.zh}</span> <span class="label">{g.en} · {g.items.length}</span></h2>
+      <ul class="wall" role="list">
+        {g.items.map((it, ii) => (
+          <li>
+            <button type="button" class="tile" data-full={it.large} data-cap={it.id} aria-label={`放大檢視 ${it.id}`}>
+              <Picture src={it.image} alt={`${it.id}`} widths={[360, 600]} sizes="(max-width: 720px) 50vw, 25vw" formats={['avif', 'webp']} loading={gi === 0 && ii < 4 ? "eager" : "lazy"} fetchpriority={gi === 0 && ii === 0 ? "high" : "auto"} decoding="async" />
+            </button>
+            <p class="label cap">{it.id} <a class="order-link" href={`#order`} data-item={it.id}>訂製／預購 →</a></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  {total === 0 && <section class="wrap grp"><p class="soon">即將推出 Coming soon</p></section>}
+  <section class="wrap order" id="order" aria-labelledby="order-h">
+    <h2 id="order-h" class="gh"><span>訂製／預購</span> <span class="label">Custom &amp; Pre-order</span></h2>
+    <form id="order-form" class="of">
+      <fieldset class="kind"><legend class="label">類型</legend>
+        <label><input type="radio" name="kind" value="預購" checked /> 預購 Pre-order</label>
+        <label><input type="radio" name="kind" value="訂製" /> 訂製 Custom</label>
+      </fieldset>
+      <label><span class="label">品項</span><input name="item" id="of-item" placeholder="例如：衣服 01，或想訂製的內容" /></label>
+      <label><span class="label">尺寸／數量</span><input name="spec" /></label>
+      <label><span class="label">姓名</span><input name="name" required autocomplete="name" /></label>
+      <label><span class="label">聯絡方式（Email 或 IG）</span><input name="contact" required /></label>
+      <label class="wide"><span class="label">備註</span><textarea name="note" rows="4"></textarea></label>
+      <button type="submit" class="send">送出 Send →</button>
+      <p class="label hint">按下送出會打開你的郵件程式，內容已自動填好，寄出即可。也可以直接寫信到 <a href="mailto:artxwwc@gmail.com">artxwwc@gmail.com</a>。</p>
+    </form>
+  </section>
+  <dialog id="lb" class="lb" aria-label="放大檢視">
+    <form method="dialog"><button class="close" aria-label="關閉">Close ✕</button></form>
+    <button type="button" class="nav prev" aria-label="上一張">←</button>
+    <figure><img id="lb-img" alt="" /><figcaption id="lb-cap" class="label"></figcaption></figure>
+    <button type="button" class="nav nx" aria-label="下一張">→</button>
+  </dialog>
+</Base>
+
+<style>
+  .top { padding-top: clamp(28px, 5vw, 72px); padding-bottom: 20px; border-bottom: 1px solid var(--ink); }
+  .ttl { font-size: clamp(52px, 11.5vw, 200px); }
+  .top .label { margin: 16px 0 0; }
+  .grp { padding-block: clamp(28px, 4vw, 56px); }
+  .gh { margin: 0 0 18px; font-weight: 900; letter-spacing: -0.02em; font-size: clamp(22px, 2.4vw, 34px); display: flex; align-items: baseline; gap: 14px; }
+  .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+  .tile { display: block; width: 100%; padding: 0; border: 0; background: #0a0a0a; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  .tile:hover :global(img) { transform: scale(1.03); }
+  .cap { margin: 8px 0 0; }
+  .crumb { margin: 0 0 8px !important; } .crumb a { color: inherit; }
+  .soon { margin: 0; font-size: clamp(18px, 2vw, 26px); font-weight: 900; color: var(--mute); padding-block: clamp(40px, 8vw, 120px); }
+  .lb { border: 0; padding: 0; max-width: none; max-height: none; width: 100vw; height: 100vh; background: rgba(10, 10, 10, 0.97); color: #ededed; }
+  .lb[open] { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; }
+  .lb::backdrop { background: transparent; }
+  .lb figure { margin: 0; display: grid; place-items: center; height: 100vh; padding: 56px 0 40px; grid-column: 2; }
+  .lb img { max-height: calc(100vh - 120px); max-width: 100%; width: auto; object-fit: contain; }
+  .lb figcaption { margin-top: 10px; color: #8c8c8c; }
+  .close { position: absolute; right: 20px; top: 16px; background: none; border: 0; color: inherit; cursor: pointer; font-size: 13px; letter-spacing: 0.06em; }
+  .nav { background: none; border: 0; color: inherit; font-size: 28px; cursor: pointer; height: 100%; }
+  .prev { grid-column: 1; grid-row: 1; } .nx { grid-column: 3; grid-row: 1; }
+  .order { padding-block: clamp(28px, 4vw, 56px) clamp(48px, 8vw, 120px); border-top: 1px solid var(--line); }
+  .of { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; max-width: 880px; }
+  .of label { display: grid; gap: 6px; }
+  .of .wide, .of .kind, .of .send, .of .hint { grid-column: 1 / -1; }
+  .of input, .of textarea { font: inherit; font-size: 15px; color: inherit; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .of input:focus, .of textarea:focus { outline: none; border-color: var(--fg); }
+  .kind { border: 0; padding: 0; margin: 0; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .kind legend { float: left; margin-right: 8px; }
+  .kind label { display: inline-flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .send { justify-self: start; background: var(--fg); color: var(--bg); border: 0; padding: 14px 24px; font: inherit; font-weight: 900; font-size: 15px; cursor: pointer; }
+  .hint { margin: 0; } .hint a { color: inherit; }
+  .order-link { color: inherit; margin-left: 8px; }
+  @media (max-width: 720px) { .of { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lb[open] { grid-template-columns: 40px 1fr 40px; }
+  }
+</style>
+
+<script>
+  const lb = document.getElementById('lb') as HTMLDialogElement;
+  const img = document.getElementById('lb-img') as HTMLImageElement;
+  const cap = document.getElementById('lb-cap')!;
+  const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.tile'));
+  let cur = 0, opener: HTMLElement | null = null;
+  const show = (i: number) => {
+    cur = (i + tiles.length) % tiles.length;
+    const t = tiles[cur];
+    img.src = t.dataset.full!; img.alt = t.dataset.cap!; cap.textContent = t.dataset.cap!;
+  };
+  tiles.forEach((t, i) => t.addEventListener('click', () => { opener = t; show(i); lb.showModal(); }));
+  lb.querySelector('.prev')!.addEventListener('click', () => show(cur - 1));
+  lb.querySelector('.nx')!.addEventListener('click', () => show(cur + 1));
+  lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  lb.addEventListener('close', () => opener?.focus());
+  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+  const of = document.getElementById('order-form') as HTMLFormElement;
+  document.querySelectorAll<HTMLAnchorElement>('.order-link').forEach((a) => a.addEventListener('click', () => {
+    (document.getElementById('of-item') as HTMLInputElement).value = a.dataset.item!;
+  }));
+  of.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(of); const v = (k: string) => String(f.get(k) ?? '').trim();
+    const subject = `【${v('kind')}】${v('item') || '周邊商品'}｜${v('name')}`;
+    const body = [`類型：${v('kind')}`, `品項：${v('item')}`, `尺寸／數量：${v('spec')}`, `姓名：${v('name')}`, `聯絡方式：${v('contact')}`, '', `備註：`, v('note')].join('\n');
+    location.href = `mailto:artxwwc@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
