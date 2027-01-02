@@ -34,6 +34,7 @@ const works = defineCollection({
         .array(z.object({ year: z.string(), title: z.string(), text: z.string().optional(), image: image().optional(), alt: z.string().optional() }))
         .default([]),
       ar: z.string().optional(),
+      arLight: z.boolean().optional(),
       xray: z.object({ model: z.string(), yaw: z.number().default(0), pitch: z.number().default(0) }).optional(),
     }),
 });

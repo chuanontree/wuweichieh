@@ -104,3 +104,4 @@
 - 名稱對調（使用者更正）：戒指 03（盾牌外形）＝FIF 徽章戒 Medal Ring，原戒指 13（現 Accessories 戒指 12，長形）＝FIF 盾牌戒 Shield Ring；Accessories 頁的戒指 02、03、12 也改用正式名稱。
 - 戒指 02 即「FIF 花瓶絲巾釦＋吊墜 Vase Scarf Clip & Pendant」：3D 檢視加「合體／分開」切換（fif vase 絲巾釦+吊墜 合體.glb／分開.glb），只有黑銀款所以不換材質色。
 - Untitled（2026 燈光裝置）加上 3D／AR：來源「網站素材庫」的 燈光裝置.glb（25.8 MB），貼圖由 4096 縮到 1024 後為 3.6 MB，模型本身不變。
+- Untitled 3D／AR 加「開燈／關燈」：開燈時中間透明燈管結構與燈條一起發紅光（改材質自發光），預設關燈。

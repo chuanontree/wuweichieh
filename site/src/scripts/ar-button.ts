@@ -37,6 +37,38 @@ export function initAr() {
         hint.hidden = can && narrow;
       };
       mv!.addEventListener('load', decide, { once: true });
+      if (btn.dataset.light) {
+        // 開燈／關燈：透明燈管與中間燈條一起發光
+        const lt = document.createElement('button');
+        lt.type = 'button'; lt.className = 'ar-light'; lt.setAttribute('aria-pressed', 'false'); lt.textContent = '開燈 Light on';
+        dlg.append(lt);
+        let mats: any[] = [];
+        const GLOW = [0.85, 0.0, 0.0];
+        const set = (on: boolean) => {
+          lt.setAttribute('aria-pressed', String(on)); lt.textContent = on ? '關燈 Light off' : '開燈 Light on';
+          mats.forEach(({ m, kind, base }) => {
+            if (kind === 'glass') {
+              m.setEmissiveFactor(on ? GLOW : [0, 0, 0]);
+              m.emissiveStrength !== undefined && m.setEmissiveStrength?.(1);
+              m.pbrMetallicRoughness.setBaseColorFactor(on ? [0.85, 0.02, 0.015, 0.9] : base);
+            } else {
+              m.setEmissiveFactor(on ? [1, 0.12, 0.1] : [0.08, 0, 0]);
+              m.setEmissiveStrength?.(on ? 2 : 1);
+            }
+          });
+          mv!.setAttribute('exposure', on ? '0.8' : '1'); mv!.setAttribute('tone-mapping', on ? 'agx' : 'neutral');
+        };
+        mv!.addEventListener('load', () => {
+          mats = (mv as any).model.materials.map((m: any) => {
+            const base = m.pbrMetallicRoughness.baseColorFactor.slice();
+            const em = m.emissiveFactor;
+            const kind = base[3] < 0.99 ? 'glass' : em && em[0] + em[1] + em[2] > 0.5 ? 'strip' : null;
+            return kind ? { m, kind, base } : null;
+          }).filter(Boolean);
+          set(false);
+        }, { once: true });
+        lt.addEventListener('click', () => set(lt.getAttribute('aria-pressed') !== 'true'));
+      }
       setTimeout(decide, 1500);
     }
   };

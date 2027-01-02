@@ -57,7 +57,7 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
             {d.coverNote && <span class="label">{d.coverNote}</span>}
             <span class="btns">
             {d.ar && (
-              <button type="button" class="xray-btn ar-btn" aria-haspopup="dialog" data-src={url(`models/${d.ar}`)} data-title={d.title}>
+              <button type="button" class="xray-btn ar-btn" aria-haspopup="dialog" data-src={url(`models/${d.ar}`)} data-title={d.title} data-light={d.arLight ? "1" : undefined}>
                 <span class="sq" aria-hidden="true"></span>AR 實境觀看
               </button>
             )}
@@ -226,6 +226,8 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
   .ar-qr p { margin: 10px 0 0; }
   .ar-qr .label { color: #8c8c8c; }
   .qr :global(svg) { display: block; width: 100%; height: auto; }
+  .ar-dlg :global(.ar-light) { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 3; background: none; border: 1px solid #ededed; color: #ededed; padding: 10px 20px; font: inherit; font-size: 14px; cursor: pointer; }
+  .ar-dlg :global(.ar-light[aria-pressed='true']) { background: #ededed; color: #0a0a0a; }
   .ar-hint { position: absolute; left: 20px; bottom: 20px; margin: 0; color: #8c8c8c; z-index: 2; }
   .ar-no { position: absolute; left: 20px; right: 20px; bottom: 52px; margin: 0; font-size: 13px; line-height: 1.6; z-index: 2; }
   .ar-qr[hidden], .ar-hint[hidden], .ar-no[hidden] { display: none; }
