@@ -101,3 +101,6 @@
 - 周邊商品：戒指 03（shield ring.glb）、戒指 13（medal ring.glb）加上「3D 檢視／AR」，可旋轉縮放、切換黑銀／紅銀／白金（直接換模型材質色），手機可放進實景（iOS Quick Look／Android Scene Viewer）。模型來源：使用者雲端資料夾 17wJYIC1o7LN0jW5mkPKkfo4obkKOXNFK，只下載未更動。
 - 飾品命名：依使用者 3D 檔名取名，戒指 03 → FIF 盾牌戒 Shield Ring、戒指 13 → FIF 徽章戒 Medal Ring（使用者授權自行調整名稱）。其餘款式等有檔名再命名。
 - 刪除戒指 12（與戒指 03 重複）：Accessories 頁移除並把後面的戒指往前遞補編號（原 13→12、14→13、15→14）；周邊商品也移除該款，原「戒指 14」改稱「戒指 13」以對應新編號。
+- 名稱對調（使用者更正）：戒指 03（盾牌外形）＝FIF 徽章戒 Medal Ring，原戒指 13（現 Accessories 戒指 12，長形）＝FIF 盾牌戒 Shield Ring；Accessories 頁的戒指 02、03、12 也改用正式名稱。
+- 戒指 02 即「FIF 花瓶絲巾釦＋吊墜 Vase Scarf Clip & Pendant」：3D 檢視加「合體／分開」切換（fif vase 絲巾釦+吊墜 合體.glb／分開.glb），只有黑銀款所以不換材質色。
+- Untitled（2026 燈光裝置）加上 3D／AR：來源「網站素材庫」的 燈光裝置.glb（25.8 MB），貼圖由 4096 縮到 1024 後為 3.6 MB，模型本身不變。

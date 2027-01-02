@@ -42,7 +42,7 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
                   <span class="label cn">{it.vars[0].name}</span>
                 </span>
               )}
-              {it.model && <button type="button" class="m3d label" data-src={url(`models/${it.model}`)} data-title={it.id}>3D 檢視／AR →</button>}
+              {it.models.length > 0 && <button type="button" class="m3d label" data-models={JSON.stringify(it.models.map((m) => ({ label: m.label, src: url(`models/${m.src}`) })))} data-title={it.id}>3D 檢視／AR →</button>}
               <a class="order-link label" href="#order" data-item={it.id} data-color={it.vars[0]?.name ?? ''}>訂製／預購 →</a></p>
           </li>
         ))}
@@ -74,6 +74,7 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   <dialog id="m3" class="lb m3" aria-label="3D 檢視">
     <form method="dialog" class="closef"><button class="close" aria-label="關閉">✕</button></form>
     <div class="m3stage" id="m3stage"></div>
+    <div class="lbv m3mode" id="m3mode" role="group" aria-label="形態" hidden></div>
     <div class="m3bar"><span class="label" id="m3cap"></span><span class="m3sw" id="m3sw" role="radiogroup" aria-label="顏色"></span></div>
     <p class="label m3hint" id="m3hint">拖曳旋轉・雙指縮放</p>
   </dialog>
@@ -129,6 +130,7 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   .m3stage :global(model-viewer) { width: 100%; height: 100%; background: #141414; --poster-color: #141414; }
   .m3bar { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 44px); display: flex; gap: 14px; justify-content: center; align-items: center; color: #ededed; }
   .m3sw { display: flex; gap: 10px; }
+  .m3mode { top: calc(env(safe-area-inset-top) + 20px); bottom: auto; }
   .m3hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 14px); text-align: center; color: #8a8a8a; margin: 0; }
   .m3 :global(.ar-go) { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #ededed; color: #0a0a0a; border: 0; padding: 12px 20px; font: inherit; font-size: 14px; cursor: pointer; }
   .m3 .dot { border-color: rgba(255,255,255,.5); }
@@ -203,9 +205,8 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
     if (!mv?.model) return;
     const ms = mv.model.materials;
     ms.forEach((m: any, i: number) => {
-      const isEnamel = i > 0 && mat.enamel;
-      const c = isEnamel ? mat.enamel! : (m.pbrMetallicRoughness.baseColorTexture?.texture && mat.metal === undefined ? orig[i] : mat.metal);
-      m.pbrMetallicRoughness.setBaseColorFactor([...c, 1]);
+      const c = i === 0 ? mat.metal : i === 1 ? mat.enamel : null;
+      if (c) m.pbrMetallicRoughness.setBaseColorFactor([...c, 1]);
     });
   };
   document.querySelectorAll<HTMLButtonElement>('.m3d').forEach((b) => b.addEventListener('click', async () => {
@@ -221,17 +222,28 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
     });
     pick = (i: number) => {
       m3sw.querySelectorAll('.dot').forEach((x, xi) => x.setAttribute('aria-checked', String(xi === i)));
-      const mat = dots[i]?.dataset.mat; if (mat) applyMat(JSON.parse(mat));
+      const mat = dots[i]?.dataset.mat; if (mat && dots.length > 1) applyMat(JSON.parse(mat));
     };
     m3.showModal();
     await import('@google/model-viewer');
     m3stage.innerHTML = '';
     mv = document.createElement('model-viewer');
-    const attrs: Record<string, string> = { src: new URL(b.dataset.src!, location.href).href, alt: `${b.dataset.title} 3D 模型`, ar: '', 'ar-modes': 'webxr scene-viewer quick-look', 'ar-scale': 'auto', 'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none', 'environment-image': 'neutral', exposure: '1.1', 'shadow-intensity': '0.6', 'camera-orbit': '20deg 35deg auto', 'auto-rotate': '', 'auto-rotate-delay': '2500' };
+    const attrs: Record<string, string> = { src: '', alt: `${b.dataset.title} 3D 模型`, ar: '', 'ar-modes': 'webxr scene-viewer quick-look', 'ar-scale': 'auto', 'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none', 'environment-image': 'neutral', exposure: '1.1', 'shadow-intensity': '0.6', 'camera-orbit': '20deg 35deg auto', 'auto-rotate': '', 'auto-rotate-delay': '2500' };
     for (const [k, v] of Object.entries(attrs)) mv.setAttribute(k, v);
     const go = document.createElement('button'); go.type = 'button'; go.slot = 'ar-button'; go.className = 'ar-go'; go.textContent = '放進你的空間 View in your space'; mv.append(go);
-    mv.addEventListener('load', () => { orig = mv.model.materials.map((m: any) => m.pbrMetallicRoughness.baseColorFactor.slice(0, 3)); pick(Math.max(sel, 0)); }, { once: true });
+    let cur = Math.max(sel, 0);
+    const origPick = pick; pick = (i: number) => { cur = i; origPick(i); };
+    mv.addEventListener('load', () => { pick(cur); });
+    const models: { label: string; src: string }[] = JSON.parse(b.dataset.models!);
+    const mode = document.getElementById('m3mode')!;
+    mode.innerHTML = ''; mode.hidden = models.length < 2;
+    const setModel = (mi: number) => {
+      mode.querySelectorAll('button').forEach((x, xi) => x.setAttribute('aria-pressed', String(xi === mi)));
+      mv.setAttribute('src', new URL(models[mi].src, location.href).href);
+    };
+    models.forEach((m, mi) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = m.label; x.addEventListener('click', () => setModel(mi)); mode.appendChild(x); });
     m3stage.appendChild(mv);
+    setModel(0);
   }));
   m3.addEventListener('close', () => { m3stage.innerHTML = ''; mv = null; });
 </script>

@@ -14,7 +14,7 @@ const WG = { slug: 'whitegold', name: '白金', hex: 'linear-gradient(135deg,#F0
 const SV = { slug: 'silver', name: '銀', hex: 'linear-gradient(135deg,#EDEDED,#9A9A9A)' };
 const GD = { slug: 'gold', name: '金', hex: 'linear-gradient(135deg,#F1D78A,#A9802F)' };
 const ENAMEL = (first: Color) => [first, ...[BS, RS, WG].filter((c) => c !== first)];
-export const MERCH_META: Record<string, { name: string; size?: string; colors?: Color[]; views?: string[]; model?: string }> = {
+export const MERCH_META: Record<string, { name: string; size?: string; colors?: Color[]; views?: string[]; model?: string; models?: { label: string; src: string }[] }> = {
   'charm-01': {
     name: 'FIF 布偶吊飾',
     size: '約 8 × 6 × 2.5 cm',
@@ -27,10 +27,10 @@ export const MERCH_META: Record<string, { name: string; size?: string; colors?: 
       { slug: 'mustard', name: '霧芥黃', hex: '#C8BD96' },
     ],
   },
-  'accessory-01': { name: '戒指 02', colors: [BS] },
-  'accessory-02': { name: 'FIF 盾牌戒 Shield Ring', colors: ENAMEL(RS), model: 'merch-ring-03.glb' },
+  'accessory-01': { name: 'FIF 花瓶絲巾釦＋吊墜 Vase Scarf Clip & Pendant', colors: [BS], models: [{ label: '合體', src: 'merch-vase-on.glb' }, { label: '分開', src: 'merch-vase-off.glb' }] },
+  'accessory-02': { name: 'FIF 徽章戒 Medal Ring', colors: ENAMEL(RS), model: 'merch-ring-03.glb' },
   'accessory-03': { name: '戒指 06', colors: ENAMEL(WG) },
-  'accessory-05': { name: 'FIF 徽章戒 Medal Ring', colors: ENAMEL(RS), model: 'merch-ring-13.glb' },
+  'accessory-05': { name: 'FIF 盾牌戒 Shield Ring', colors: ENAMEL(RS), model: 'merch-ring-13.glb' },
   'accessory-06': { name: '戒指 13', colors: [SV, GD] },
   'accessory-07': { name: '頸飾 03', colors: [SV, GD] },
   'accessory-08': { name: '頸飾 09', colors: [BS] },
@@ -63,7 +63,7 @@ export const MERCH = MERCH_GROUPS.map((g) => {
         .filter((c) => c.image) as (Color & { image: ImageMetadata })[];
       const imgs = colors.length ? [colors[0].image] : all.filter((e) => !e.color).sort((a, b) => a.view - b.view).map((e) => e.image);
       const views = imgs.length > 1 ? imgs.map((_, vi) => meta?.views?.[vi] ?? `圖 ${vi + 1}`) : [];
-      return { id: meta?.name ?? `${g.zh} ${String(i + 1).padStart(2, '0')}`, size: meta?.size, image: imgs[0], images: imgs, colors, views, model: meta?.model };
+      return { id: meta?.name ?? `${g.zh} ${String(i + 1).padStart(2, '0')}`, size: meta?.size, image: imgs[0], images: imgs, colors, views, model: meta?.model, models: meta?.models ?? (meta?.model ? [{ label: '', src: meta.model }] : []) };
     }),
   };
 }).filter((g) => g.items.length);
