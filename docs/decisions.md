@@ -84,3 +84,4 @@
 - SWILE Logo 圖集的 SWILE EVERYDAY、灰色 W/U、Banner 三張也去背成透明 PNG（原圖備份在 scratchpad）。
 - 新增「周邊商品 Merchandise」頁（/merch/），從 Works 頁類別篩選列（識別 Identity 旁）進入；分衣服、飾品、吊飾三類，圖片放進 src/assets/merch/（apparel-01.jpg、accessory-01.jpg、charm-01.jpg…）就會自動出現，沒圖的分類不顯示。目前尚無商品，頁面只顯示「即將推出 Coming soon」。
 - 周邊商品頁加「訂製／預購」表單：選類型、填品項與聯絡方式，送出後用 mailto 開啟訪客的郵件程式、自動填好內容寄到 artxwwc@gmail.com（純靜態網站，不經第三方表單服務，不收集資料）。每件商品下方也有「訂製／預購 →」連結，會自動帶入品項名稱。
+- 周邊商品新增第一件：吊飾「FIF 布偶吊飾」，尺寸約 8 × 6 × 2.5 cm（使用者提供）。商品圖由使用者手持照片去背，移除手與鑰匙圈被手指擋住的部分，合成到淺灰攝影棚底加柔和陰影；布偶本體未修改。
