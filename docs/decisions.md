@@ -105,3 +105,5 @@
 - 戒指 02 即「FIF 花瓶絲巾釦＋吊墜 Vase Scarf Clip & Pendant」：3D 檢視加「合體／分開」切換（fif vase 絲巾釦+吊墜 合體.glb／分開.glb），只有黑銀款所以不換材質色。
 - Untitled（2026 燈光裝置）加上 3D／AR：來源「網站素材庫」的 燈光裝置.glb（25.8 MB），貼圖由 4096 縮到 1024 後為 3.6 MB，模型本身不變。
 - Untitled 3D／AR 加「開燈／關燈」：開燈時中間透明燈管結構與燈條一起發紅光（改材質自發光），預設關燈。
+- Untitled 開燈改成燈光表演：把作者上傳的 ESP32 韌體 home_ambient.ino（居家展示燈效 v2：藍紫潮汐、綠紫匯流、彈跳、極光、呼吸、燭光，各 20 秒、一輪 120 秒）逐行移植成網頁程式（src/scripts/light-show.ts），48 顆燈照韌體分段（下管 0–17、卵 18–29、上管 30–47）沿模型高度對應到透明燈管、卵形燈罩與燈條，逐顆發光。AR 實景模式（Quick Look／Scene Viewer）由系統顯示原檔，不會有燈光表演。
+- 周邊與 Accessories 新增「FIF 手鐲 Bracelet」（雲端 Website accessories／FIF 手鐲.glb）：商品圖由 3D 模型直接渲染（琺瑯款：黑銀／紅銀／白金，換色改材質色），3D 檢視可旋轉、換色、AR；Accessories 腕飾區新增同款（黑銀）。

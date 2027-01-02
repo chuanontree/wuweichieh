@@ -38,36 +38,64 @@ export function initAr() {
       };
       mv!.addEventListener('load', decide, { once: true });
       if (btn.dataset.light) {
-        // 開燈／關燈：透明燈管與中間燈條一起發光
+        // 開燈：照作者韌體 home_ambient.ino 的燈光表演，透明燈管、卵形燈罩與燈條沿高度逐顆發光
         const lt = document.createElement('button');
         lt.type = 'button'; lt.className = 'ar-light'; lt.setAttribute('aria-pressed', 'false'); lt.textContent = '開燈 Light on';
         dlg.append(lt);
-        let mats: any[] = [];
-        const GLOW = [0.85, 0.0, 0.0];
-        const set = (on: boolean) => {
-          lt.setAttribute('aria-pressed', String(on)); lt.textContent = on ? '關燈 Light off' : '開燈 Light on';
-          mats.forEach(({ m, kind, base }) => {
-            if (kind === 'glass') {
-              m.setEmissiveFactor(on ? GLOW : [0, 0, 0]);
-              m.emissiveStrength !== undefined && m.setEmissiveStrength?.(1);
-              m.pbrMetallicRoughness.setBaseColorFactor(on ? [0.85, 0.02, 0.015, 0.9] : base);
-            } else {
-              m.setEmissiveFactor(on ? [1, 0.12, 0.1] : [0.08, 0, 0]);
-              m.setEmissiveStrength?.(on ? 2 : 1);
-            }
-          });
-          mv!.setAttribute('exposure', on ? '0.8' : '1'); mv!.setAttribute('tone-mapping', on ? 'agx' : 'neutral');
+        const { renderLeds, LED_COUNT } = await import('./light-show');
+        const leds = new Float32Array(LED_COUNT * 3);
+        const U = { uLed: { value: leds }, uLedB: { value: [0, 0, 0, 1] }, uLedOn: { value: 0 } };
+        let scene: any = null, raf = 0, t0 = 0, glass: any[] = [];
+        const hook = (m: any, gain: number) => {
+          m.onBeforeCompile = (sh: any) => {
+            Object.assign(sh.uniforms, U, { uLedGain: { value: gain } });
+            sh.vertexShader = 'varying float vLedY;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvLedY = (modelMatrix * vec4(transformed, 1.0)).y;');
+            sh.fragmentShader = `varying float vLedY; uniform vec3 uLed[${LED_COUNT}]; uniform vec4 uLedB; uniform float uLedOn; uniform float uLedGain;\n` +
+              sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+              {
+                float y = vLedY, u;
+                if (y < uLedB.y) u = (y - uLedB.x) / (uLedB.y - uLedB.x) * 18.0;
+                else if (y < uLedB.z) u = 18.0 + (y - uLedB.y) / (uLedB.z - uLedB.y) * 12.0;
+                else u = 30.0 + (y - uLedB.z) / (uLedB.w - uLedB.z) * 18.0;
+                u = clamp(u - 0.5, 0.0, ${LED_COUNT - 1}.0);
+                int i0 = int(floor(u)); int i1 = min(i0 + 1, ${LED_COUNT - 1});
+                totalEmissiveRadiance = mix(totalEmissiveRadiance, mix(uLed[i0], uLed[i1], fract(u)) * uLedGain, uLedOn);
+              }`);
+          };
+          m.customProgramCacheKey = () => 'led' + gain;
+          m.needsUpdate = true;
         };
         mv!.addEventListener('load', () => {
-          mats = (mv as any).model.materials.map((m: any) => {
-            const base = m.pbrMetallicRoughness.baseColorFactor.slice();
-            const em = m.emissiveFactor;
-            const kind = base[3] < 0.99 ? 'glass' : em && em[0] + em[1] + em[2] > 0.5 ? 'strip' : null;
-            return kind ? { m, kind, base } : null;
-          }).filter(Boolean);
-          set(false);
+          const sym = Object.getOwnPropertySymbols(mv).find((s) => s.description === 'scene');
+          scene = sym && (mv as any)[sym];
+          if (!scene) { lt.remove(); return; }
+          scene.updateMatrixWorld(true);
+          const meshes: any[] = []; scene.traverse((o: any) => o.isMesh && meshes.push(o));
+          const box = (o: any) => { o.geometry.computeBoundingBox(); return o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); };
+          const em = (o: any) => o.material.emissive && o.material.emissive.r + o.material.emissive.g + o.material.emissive.b > 0.5;
+          const tube = meshes.filter((o) => o.material.transparent).sort((a, b) => box(b).max.y - box(b).min.y - (box(a).max.y - box(a).min.y));
+          const strip = meshes.filter(em);
+          if (tube.length < 2) { lt.remove(); return; }
+          const all = box(tube[0]), egg = box(tube[1]);
+          U.uLedB.value = [all.min.y, egg.min.y, egg.max.y, all.max.y];
+          glass = tube.map((o) => ({ m: o.material, op: o.material.opacity }));
+          tube.forEach((o) => hook(o.material, 13));
+          strip.forEach((o) => hook(o.material, 14));
         }, { once: true });
+        const tick = () => {
+          renderLeds(performance.now() - t0, leds);
+          scene?.queueRender?.(); raf = requestAnimationFrame(tick);
+        };
+        const set = (on: boolean) => {
+          lt.setAttribute('aria-pressed', String(on)); lt.textContent = on ? '關燈 Light off' : '開燈 Light on';
+          U.uLedOn.value = on ? 1 : 0;
+          glass.forEach(({ m, op }) => { m.opacity = on ? Math.max(op, 0.72) : op; });
+          cancelAnimationFrame(raf);
+          if (on) { t0 = performance.now(); raf = requestAnimationFrame(tick); } else scene?.queueRender?.();
+          mv!.setAttribute('exposure', on ? '0.75' : '1');
+        };
         lt.addEventListener('click', () => set(lt.getAttribute('aria-pressed') !== 'true'));
+        dlg.addEventListener('close', () => set(false));
       }
       setTimeout(decide, 1500);
     }

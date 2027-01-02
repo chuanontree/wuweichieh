@@ -14,6 +14,7 @@ const NAMES: Record<string, string> = {
   'ring-02': 'FIF 花瓶絲巾釦＋吊墜 Vase Scarf Clip & Pendant',
   'ring-03': 'FIF 徽章戒 Medal Ring',
   'ring-12': 'FIF 盾牌戒 Shield Ring',
+  'wrist-03': 'FIF 手鐲 Bracelet',
 };
 
 export const ACCESSORIES = GROUPS.map((g) => ({

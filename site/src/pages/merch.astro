@@ -131,6 +131,7 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   .m3bar { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 44px); display: flex; gap: 14px; justify-content: center; align-items: center; color: #ededed; }
   .m3sw { display: flex; gap: 10px; }
   .m3mode { top: calc(env(safe-area-inset-top) + 20px); bottom: auto; }
+  .m3mode[hidden] { display: none; }
   .m3hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 14px); text-align: center; color: #8a8a8a; margin: 0; }
   .m3 :global(.ar-go) { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); background: #ededed; color: #0a0a0a; border: 0; padding: 12px 20px; font: inherit; font-size: 14px; cursor: pointer; }
   .m3 .dot { border-color: rgba(255,255,255,.5); }

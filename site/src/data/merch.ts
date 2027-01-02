@@ -34,6 +34,7 @@ export const MERCH_META: Record<string, { name: string; size?: string; colors?: 
   'accessory-06': { name: '戒指 13', colors: [SV, GD] },
   'accessory-07': { name: '頸飾 03', colors: [SV, GD] },
   'accessory-08': { name: '頸飾 09', colors: [BS] },
+  'accessory-09': { name: 'FIF 手鐲 Bracelet', colors: ENAMEL(BS), model: 'merch-bracelet.glb' },
   'apparel-01': { name: 'FIF 黑色長袖款', views: ['正面', '背面'] },
 };
 
