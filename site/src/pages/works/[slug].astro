@@ -43,7 +43,7 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
         {d.youtube ? (
           <YouTube id={d.youtube} title={d.title} poster={d.cover} />
         ) : d.cover ? (
-          <Picture src={d.cover} alt={d.coverAlt ?? d.title} widths={[640, 1000, 1500, 2000]} sizes="(max-width: 900px) 100vw, 66vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" class="cover" />
+          <Picture src={d.hero ?? d.cover} alt={d.coverAlt ?? d.title} widths={[640, 1000, 1500, 2000]} sizes="(max-width: 900px) 100vw, 66vw" formats={['avif', 'webp']} loading="eager" fetchpriority="high" class:list={["cover", d.hero && "clear"]} />
         ) : null}
         {d.xray && (
           <div class="xray-layer" hidden aria-hidden="true">
@@ -176,6 +176,7 @@ const desc = plain ? (plain.length > 110 ? plain.slice(0, 110) + '…' : plain) 
   .stage { padding-bottom: clamp(40px, 6vw, 96px); row-gap: 28px; }
   .media { grid-column: 1 / span 8; margin: 0; position: relative; }
   .media :global(.cover) { width: 100%; max-height: 86vh; object-fit: contain; background: #000; }
+  .media :global(.cover.clear) { background: transparent; }
   .cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; min-height: 36px; }
   .facts { grid-column: 10 / span 3; font-size: 14px; }
   dl { margin: 0; border-top: 1px solid var(--line); }

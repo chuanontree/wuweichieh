@@ -6,8 +6,12 @@ sort: 2000
 category: identity
 type: 識別設計｜WWC Studio
 cover: ../../assets/works/swile-logo/wu-2026.jpg
+hero: ../../assets/works/swile-logo/wu-2026-silver.png
 coverAlt: W/U 標誌，圓圈內上方為 W、下方為 U
 gallery:
+  - src: ../../assets/works/swile-logo/wu-medal.png
+    alt: 金色圓框徽章，青綠色龜裂底上浮起金色 W/U 標誌
+    note: W/U 金框徽章
   - src: ../../assets/works/swile-logo/everyday.jpg
     alt: 深綠色 W/U 標誌，外圈環繞「SWILE EVERYDAY」字樣
     note: SWILE EVERYDAY

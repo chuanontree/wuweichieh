@@ -19,6 +19,7 @@ const works = defineCollection({
       featured: z.number().optional(),
       youtube: z.string().optional(),
       cover: image().optional(),
+      hero: image().optional(),
       coverAlt: z.string().optional(),
       coverNote: z.string().optional(),
       awards: z.array(z.string()).default([]),
