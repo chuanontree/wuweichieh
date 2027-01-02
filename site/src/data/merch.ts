@@ -26,14 +26,14 @@ export const MERCH_META: Record<string, { name: string; size?: string; colors?: 
       { slug: 'mustard', name: '霧芥黃', hex: '#C8BD96' },
     ],
   },
-  'accessory-01': { name: '戒指 02', colors: ENAMEL(BS) },
+  'accessory-01': { name: '戒指 02', colors: [BS] },
   'accessory-02': { name: '戒指 03', colors: ENAMEL(RS) },
   'accessory-03': { name: '戒指 06', colors: ENAMEL(WG) },
-  'accessory-04': { name: '戒指 12', colors: ENAMEL(BS) },
+  'accessory-04': { name: '戒指 12', colors: [BS] },
   'accessory-05': { name: '戒指 13', colors: ENAMEL(RS) },
   'accessory-06': { name: '戒指 14', colors: [SV, GD] },
   'accessory-07': { name: '頸飾 03', colors: [SV, GD] },
-  'accessory-08': { name: '頸飾 09', colors: ENAMEL(BS) },
+  'accessory-08': { name: '頸飾 09', colors: [BS] },
   'apparel-01': { name: 'FIF 黑色長袖款', views: ['正面', '背面'] },
 };
 
