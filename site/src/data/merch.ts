@@ -7,6 +7,12 @@ const files = import.meta.glob<{ default: ImageMetadata }>('../assets/merch/*.{j
 // 每件商品的名稱與尺寸（key 為「分類-編號」）
 // 顏色款：檔名加 @色名，例如 charm-01@rose.png；colors 的順序就是頁面上的順序，第一個為預設
 type Color = { slug: string; name: string; hex: string };
+const BS = { slug: 'blacksilver', name: '黑銀', hex: 'linear-gradient(135deg,#161616 50%,#C9C9C9 50%)' };
+const RS = { slug: 'redsilver', name: '紅銀', hex: 'linear-gradient(135deg,#A8202A 50%,#C9C9C9 50%)' };
+const WG = { slug: 'whitegold', name: '白金', hex: 'linear-gradient(135deg,#F0EEE8 50%,#C9A54A 50%)' };
+const SV = { slug: 'silver', name: '銀', hex: 'linear-gradient(135deg,#EDEDED,#9A9A9A)' };
+const GD = { slug: 'gold', name: '金', hex: 'linear-gradient(135deg,#F1D78A,#A9802F)' };
+const ENAMEL = (first: Color) => [first, ...[BS, RS, WG].filter((c) => c !== first)];
 export const MERCH_META: Record<string, { name: string; size?: string; colors?: Color[]; views?: string[] }> = {
   'charm-01': {
     name: 'FIF 布偶吊飾',
@@ -20,6 +26,14 @@ export const MERCH_META: Record<string, { name: string; size?: string; colors?: 
       { slug: 'mustard', name: '霧芥黃', hex: '#C8BD96' },
     ],
   },
+  'accessory-01': { name: '戒指 02', colors: ENAMEL(BS) },
+  'accessory-02': { name: '戒指 03', colors: ENAMEL(RS) },
+  'accessory-03': { name: '戒指 06', colors: ENAMEL(WG) },
+  'accessory-04': { name: '戒指 12', colors: ENAMEL(BS) },
+  'accessory-05': { name: '戒指 13', colors: ENAMEL(RS) },
+  'accessory-06': { name: '戒指 14', colors: [SV, GD] },
+  'accessory-07': { name: '頸飾 03', colors: [SV, GD] },
+  'accessory-08': { name: '頸飾 09', colors: ENAMEL(BS) },
   'apparel-01': { name: 'FIF 黑色長袖款', views: ['正面', '背面'] },
 };
 
