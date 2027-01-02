@@ -6,7 +6,7 @@ import { MERCH } from '../data/merch';
 const groups = await Promise.all(
   MERCH.map(async (g) => ({
     ...g,
-    items: await Promise.all(g.items.map(async (it) => ({ ...it, large: (await getImage({ src: it.image, width: 1600, format: 'webp', quality: 82 })).src }))),
+    items: await Promise.all(g.items.map(async (it) => ({ ...it, large: await Promise.all(it.images.map(async (im) => (await getImage({ src: im, width: 1600, format: 'webp', quality: 86 })).src)) }))),
   })),
 );
 const total = groups.reduce((n, g) => n + g.items.length, 0);
@@ -23,10 +23,11 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
       <ul class="wall" role="list">
         {g.items.map((it, ii) => (
           <li>
-            <button type="button" class="tile" data-full={it.large} data-cap={it.size ? `${it.id}｜${it.size}` : it.id} aria-label={`放大檢視 ${it.id}`}>
+            <button type="button" class="tile" data-full={JSON.stringify(it.large)} data-cap={it.size ? `${it.id}｜${it.size}` : it.id} aria-label={`放大檢視 ${it.id}`}>
               <Picture src={it.image} alt={`${it.id}`} widths={[360, 600]} sizes="(max-width: 720px) 50vw, 25vw" formats={['avif', 'webp']} loading={gi === 0 && ii < 4 ? "eager" : "lazy"} fetchpriority={gi === 0 && ii === 0 ? "high" : "auto"} decoding="async" />
+              {it.images[1] && <Picture src={it.images[1]} alt="" widths={[360, 600]} sizes="(max-width: 720px) 50vw, 25vw" formats={['avif', 'webp']} loading="lazy" decoding="async" class="alt" />}
             </button>
-            <p class="cap"><span class="nm">{it.id}</span>{it.size && <span class="label sz">{it.size}</span>}<a class="order-link label" href="#order" data-item={it.id}>訂製／預購 →</a></p>
+            <p class="cap"><span class="nm">{it.id}</span>{it.images.length > 1 && <span class="label sz">{it.images.length} 張圖（點圖可切換）</span>}{it.size && <span class="label sz">{it.size}</span>}<a class="order-link label" href="#order" data-item={it.id}>訂製／預購 →</a></p>
           </li>
         ))}
       </ul>
@@ -64,8 +65,11 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   .grp { padding-block: clamp(28px, 4vw, 56px); }
   .gh { margin: 0 0 18px; font-weight: 900; letter-spacing: -0.02em; font-size: clamp(22px, 2.4vw, 34px); display: flex; align-items: baseline; gap: 14px; }
   .wall { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
-  .tile { display: block; width: 100%; padding: 0; border: 0; background: #0a0a0a; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
-  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  .tile { display: block; width: 100%; padding: 0; border: 0; background: transparent; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
+  .tile :global(img) { width: 100%; height: 100%; object-fit: contain; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.1, 1); }
+  .tile { position: relative; }
+  .tile :global(.alt) { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; }
+  .tile:hover :global(.alt) { opacity: 1; }
   .tile:hover :global(img) { transform: scale(1.03); }
   .cap { margin: 10px 0 0; display: grid; gap: 4px; }
   .nm { font-weight: 900; font-size: 15px; letter-spacing: -0.01em; }
@@ -105,13 +109,15 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
   const img = document.getElementById('lb-img') as HTMLImageElement;
   const cap = document.getElementById('lb-cap')!;
   const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>('.tile'));
-  let cur = 0, opener: HTMLElement | null = null;
+  let set: string[] = [], cur = 0, name = '', opener: HTMLElement | null = null;
   const show = (i: number) => {
-    cur = (i + tiles.length) % tiles.length;
-    const t = tiles[cur];
-    img.src = t.dataset.full!; img.alt = t.dataset.cap!; cap.textContent = t.dataset.cap!;
+    cur = (i + set.length) % set.length;
+    img.src = set[cur]; img.alt = name; cap.textContent = set.length > 1 ? `${name}　${cur + 1} / ${set.length}` : name;
   };
-  tiles.forEach((t, i) => t.addEventListener('click', () => { opener = t; show(i); lb.showModal(); }));
+  tiles.forEach((t) => t.addEventListener('click', () => {
+    opener = t; set = JSON.parse(t.dataset.full!); name = t.dataset.cap!; show(0); lb.showModal();
+    lb.querySelectorAll<HTMLElement>('.nav').forEach((n) => (n.style.visibility = set.length > 1 ? 'visible' : 'hidden'));
+  }));
   lb.querySelector('.prev')!.addEventListener('click', () => show(cur - 1));
   lb.querySelector('.nx')!.addEventListener('click', () => show(cur + 1));
   lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
